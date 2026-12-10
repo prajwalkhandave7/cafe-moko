@@ -1,0 +1,4031 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HOTPLATE — Six Signatures. One Kitchen.</title>
+    <meta
+      name="description"
+      content="Six house signatures. One kitchen. A scroll-driven culinary showcase."
+    />
+    <meta property="og:title" content="HOTPLATE — Six Signatures. One Kitchen." />
+    <meta
+      property="og:description"
+      content="Six house signatures. One kitchen. A scroll-driven culinary showcase."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Fonts: Anton (Heavy Condensed Display), Plus Jakarta Sans (Clean Body), JetBrains Mono (Labels & Telemetry) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      /* =====================================================================
+         DESIGN TOKENS & RESET (PRESERVED LAYOUT & TYPOGRAPHY)
+      ===================================================================== */
+      :root {
+        --font-display: 'Anton', Impact, sans-serif;
+        --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+        --font-mono: 'JetBrains Mono', monospace;
+
+        --bg-hero: #f4e6d8;
+        --bg-cream: #f7f1e8;
+        --bg-blue: #2d3ae8;
+        --bg-purple: #4b2a8f;
+        --bg-obsidian: #111014;
+
+        --ink-dark: #191316;
+        --ink-light: #fcfaf7;
+        --nav-ink: #191316;
+        --nav-ink-muted: rgba(25, 19, 22, 0.68);
+        --nav-border: rgba(25, 19, 22, 0.24);
+        --nav-glass: rgba(244, 230, 216, 0.55);
+
+        --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html {
+        background-color: var(--bg-hero);
+        color: var(--ink-dark);
+        font-family: var(--font-body);
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        overflow-x: clip;
+      }
+
+      body {
+        min-height: 100vh;
+        overflow-x: clip;
+        background-color: var(--bg-hero);
+        line-height: 1.5;
+      }
+
+      img,
+      svg,
+      canvas {
+        display: block;
+        max-width: 100%;
+      }
+
+      button,
+      input {
+        font: inherit;
+        color: inherit;
+      }
+
+      button {
+        cursor: pointer;
+        background: none;
+        border: none;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      :focus-visible {
+        outline: 2px solid currentColor;
+        outline-offset: 3px;
+      }
+
+      .tabular-nums {
+        font-variant-numeric: tabular-nums;
+      }
+
+      .mono-label {
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .display-heading {
+        font-family: var(--font-display);
+        text-transform: uppercase;
+        line-height: 0.9;
+        letter-spacing: -0.01em;
+        font-weight: 400;
+        font-size: clamp(3rem, 9vw, 9rem);
+        text-wrap: balance;
+      }
+
+      /* =====================================================================
+         SUBTLE FILM GRAIN OVERLAY (3% OPACITY)
+      ===================================================================== */
+      .film-grain {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 90;
+        opacity: 0.03;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        background-repeat: repeat;
+        background-size: 220px 220px;
+      }
+
+      /* =====================================================================
+         MINIMAL PRELOADER (WITH BACKGROUND REMOVAL PROGRESS)
+      ===================================================================== */
+      .loader {
+        position: fixed;
+        inset: 0;
+        z-index: 200;
+        background: #f4e6d8;
+        color: #191316;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 1.05rem;
+        transition: opacity 0.65s var(--ease-out-expo), visibility 0.65s ease;
+      }
+
+      .loader.is-done {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+      }
+
+      .loader-brand {
+        display: flex;
+        align-items: center;
+        gap: 0.7rem;
+        font-family: var(--font-display);
+        font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+        letter-spacing: 0.06em;
+      }
+
+      .loader-percent {
+        font-family: var(--font-mono);
+        font-size: 0.85rem;
+        letter-spacing: 0.16em;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .loader-status {
+        font-family: var(--font-mono);
+        font-size: 0.68rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        opacity: 0.65;
+      }
+
+      .loader-track {
+        width: 210px;
+        height: 2px;
+        background: rgba(25, 19, 22, 0.14);
+        overflow: hidden;
+      }
+
+      .loader-fill {
+        width: 100%;
+        height: 100%;
+        background: #191316;
+        transform: scaleX(0);
+        transform-origin: left center;
+        transition: transform 0.2s ease-out;
+      }
+
+      /* =====================================================================
+         FIXED TOP NAVIGATION (3-ZONE CONTRACT)
+      ===================================================================== */
+      .site-nav {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 80;
+        height: 68px;
+        padding: 0 clamp(1rem, 3vw, 2.5rem);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 2rem;
+        color: var(--nav-ink);
+        transition: color 0.35s ease, background-color 0.35s ease, border-color 0.35s ease;
+        border-bottom: 1px solid transparent;
+      }
+
+      .site-nav.has-backdrop {
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        background-color: var(--nav-glass);
+        border-bottom-color: rgba(128, 128, 128, 0.12);
+      }
+
+      .nav-brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.55rem;
+        font-family: var(--font-display);
+        font-size: 1.35rem;
+        letter-spacing: 0.05em;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      .brand-stars {
+        width: 22px;
+        height: 14px;
+        flex-shrink: 0;
+      }
+
+      .nav-links {
+        display: flex;
+        align-items: center;
+        gap: clamp(1.25rem, 2.5vw, 2.4rem);
+      }
+
+      .nav-links a {
+        font-size: 0.875rem;
+        font-weight: 500;
+        letter-spacing: 0.01em;
+        color: var(--nav-ink-muted);
+        white-space: nowrap;
+        flex-shrink: 0;
+        position: relative;
+        transition: color 0.2s ease;
+        padding: 0.4rem 0;
+      }
+
+      .nav-links a::after {
+        content: '';
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0.2rem;
+        height: 1px;
+        background: currentColor;
+        transform: scaleX(0);
+        transform-origin: left center;
+        transition: transform 0.25s var(--ease-out-expo);
+      }
+
+      .nav-links a:hover {
+        color: var(--nav-ink);
+      }
+
+      .nav-links a:hover::after {
+        transform: scaleX(1);
+      }
+
+      .nav-cta {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        padding: 0.58rem 1.15rem;
+        border-radius: 999px;
+        border: 1px solid var(--nav-border);
+        font-size: 0.8125rem;
+        font-weight: 600;
+        white-space: nowrap;
+        flex-shrink: 0;
+        min-height: 40px;
+        transition: transform 0.18s var(--ease-out-expo), background-color 0.2s ease, border-color 0.2s ease;
+      }
+
+      .nav-cta:hover {
+        transform: translateY(-1px);
+        background-color: rgba(255, 255, 255, 0.14);
+        border-color: var(--nav-ink);
+      }
+
+      /* =====================================================================
+         PRODUCT STAGE, REALISM LAYERS & JPEG FALLBACK FRAME
+      ===================================================================== */
+      .product-slot {
+        position: relative;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        width: 100%;
+        height: 100%;
+      }
+
+      .product-visual-wrap {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+      }
+
+      .product-img {
+        max-width: 100%;
+        max-height: 100%;
+        width: auto;
+        height: auto;
+        object-fit: contain;
+        position: relative;
+        z-index: 3;
+        /* Subtle top-left studio rim light on cutout */
+        filter: drop-shadow(-3px -3px 7px rgba(255, 255, 255, 0.28));
+      }
+
+      /* Soft rounded frame fallback when JPEG cutout fails or before processing */
+      .product-img.is-jpeg-fallback {
+        max-height: 82%;
+        max-width: 88%;
+        margin-bottom: 6%;
+        border-radius: 22px;
+        box-shadow: 0 22px 44px rgba(0, 0, 0, 0.22);
+        filter: none;
+        object-fit: cover;
+      }
+
+      /* Realism Layer 1: Background-tinted Contact Shadow */
+      .product-contact-shadow {
+        position: absolute;
+        bottom: 2%;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 68%;
+        height: 22px;
+        border-radius: 50%;
+        background: var(--contact-shadow, rgba(20, 12, 16, 0.34));
+        filter: blur(11px);
+        z-index: 1;
+        pointer-events: none;
+        will-change: transform, opacity;
+      }
+
+      /* Realism Layer 2: Faint Floor Reflection (8% opacity, masked) */
+      .product-reflection {
+        position: absolute;
+        top: 93%;
+        left: 50%;
+        transform: translateX(-50%) scaleY(-1);
+        width: 82%;
+        height: 36%;
+        object-fit: contain;
+        opacity: 0.08;
+        pointer-events: none;
+        z-index: 1;
+        -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.85), transparent 58%);
+        mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.85), transparent 58%);
+      }
+
+      /* Realism Layer 3: Colored Light Bounce from Background (soft-light at 10%) */
+      .product-bounce-light {
+        position: absolute;
+        inset: 4%;
+        z-index: 4;
+        pointer-events: none;
+        border-radius: 42%;
+        background: radial-gradient(circle at 60% 82%, var(--bounce-color, transparent), transparent 68%);
+        mix-blend-mode: soft-light;
+        opacity: 0.1;
+      }
+
+      /* =====================================================================
+         SECTION 1: HERO (PINNED 150% SCROLL)
+      ===================================================================== */
+      .hero-section {
+        position: relative;
+        width: 100%;
+        min-height: 100vh;
+        height: 100vh;
+        background-color: var(--bg-hero);
+        color: var(--ink-dark);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 84px clamp(1rem, 4vw, 3.5rem) 2.25rem;
+      }
+
+      .hero-cones-row {
+        position: relative;
+        z-index: 3;
+        width: min(1240px, 100%);
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        align-items: end;
+        gap: clamp(0.4rem, 1.8vw, 1.5rem);
+        padding-top: clamp(0.5rem, 2vh, 1.75rem);
+        will-change: transform;
+      }
+
+      .hero-cone-item {
+        position: relative;
+        height: clamp(190px, 34vh, 330px);
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        will-change: transform;
+        transform-origin: center 75%;
+      }
+
+      .hero-cone-bob {
+        width: 100%;
+        height: 100%;
+        will-change: transform;
+      }
+
+      .hero-bottom {
+        position: relative;
+        z-index: 4;
+        width: min(1240px, 100%);
+        margin: 0 auto;
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 2rem;
+      }
+
+      .hero-copy-block {
+        max-width: 760px;
+      }
+
+      .hero-kicker {
+        display: block;
+        margin-bottom: 0.75rem;
+        opacity: 0.75;
+      }
+
+      .hero-title {
+        font-size: clamp(3.1rem, 8.2vw, 7.6rem);
+        line-height: 0.88;
+      }
+
+      .line-mask {
+        display: block;
+        overflow: hidden;
+        padding-bottom: 0.04em;
+      }
+
+      .line-mask > span {
+        display: inline-block;
+        will-change: transform, opacity;
+      }
+
+      .hero-sub {
+        margin-top: 1rem;
+        font-size: clamp(0.95rem, 1.3vw, 1.125rem);
+        color: rgba(25, 19, 22, 0.78);
+        max-width: 44ch;
+        will-change: transform, opacity;
+      }
+
+      .hero-scroll-hint {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 0.6rem;
+        flex-shrink: 0;
+      }
+
+      .scroll-line {
+        width: 1px;
+        height: 44px;
+        background: rgba(25, 19, 22, 0.3);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .scroll-line::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 50%;
+        background: #191316;
+        animation: scrollDrop 1.8s var(--ease-out-expo) infinite;
+      }
+
+      @keyframes scrollDrop {
+        0% {
+          transform: translateY(-100%);
+        }
+        100% {
+          transform: translateY(220%);
+        }
+      }
+
+      /* =====================================================================
+         SECTION 2: "SIX PLATES. ONE KITCHEN." (PINNED INTRO)
+      ===================================================================== */
+      .intro-section {
+        position: relative;
+        width: 100%;
+        height: 100vh;
+        min-height: 620px;
+        background-color: var(--bg-hero);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        padding: 4rem 1.5rem;
+      }
+
+      .intro-ghost-lane {
+        position: absolute;
+        left: 0;
+        right: 0;
+        white-space: nowrap;
+        font-family: var(--font-display);
+        font-size: clamp(5rem, 16vw, 14rem);
+        line-height: 0.9;
+        text-transform: uppercase;
+        color: rgba(45, 58, 232, 0.08);
+        pointer-events: none;
+        user-select: none;
+        will-change: transform;
+      }
+
+      .intro-ghost-lane--top {
+        top: 10%;
+      }
+
+      .intro-ghost-lane--bottom {
+        bottom: 8%;
+      }
+
+      .intro-center {
+        position: relative;
+        z-index: 3;
+        text-align: center;
+        max-width: 1080px;
+        will-change: transform, opacity;
+      }
+
+      .intro-kicker {
+        color: rgba(45, 58, 232, 0.8);
+        margin-bottom: 1.1rem;
+      }
+
+      .intro-headline {
+        color: var(--bg-blue);
+        font-size: clamp(3.6rem, 10.5vw, 9.6rem);
+        line-height: 0.88;
+      }
+
+      /* =====================================================================
+         SECTION 3: PRODUCT COLLECTION SHOWCASE (SINGLE MASTER PINNED STAGE)
+      ===================================================================== */
+      .showcase-section {
+        position: relative;
+        width: 100%;
+        height: 100vh;
+        min-height: 680px;
+        background-color: #f4e6d8;
+        color: #191316;
+        overflow: hidden;
+      }
+
+      .showcase-ghost-layer {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        pointer-events: none;
+        overflow: hidden;
+      }
+
+      .showcase-ghost-word {
+        position: absolute;
+        font-family: var(--font-display);
+        font-size: clamp(8rem, 22vw, 24rem);
+        line-height: 0.85;
+        text-transform: uppercase;
+        white-space: nowrap;
+        letter-spacing: -0.02em;
+        will-change: transform, opacity;
+        user-select: none;
+      }
+
+      .showcase-grid {
+        position: relative;
+        z-index: 5;
+        width: min(1380px, 100%);
+        height: 100%;
+        margin: 0 auto;
+        padding: 84px clamp(1.25rem, 4vw, 3.5rem) 2.5rem;
+        display: grid;
+        grid-template-columns: minmax(280px, 1fr) minmax(280px, 1.05fr) minmax(210px, 0.72fr);
+        align-items: center;
+        gap: clamp(1rem, 2.5vw, 2.5rem);
+      }
+
+      /* Left Editorial Panel */
+      .showcase-left {
+        position: relative;
+        z-index: 6;
+        min-height: 360px;
+        display: flex;
+        align-items: center;
+      }
+
+      .flavor-copy-slide {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: flex-start;
+        pointer-events: none;
+      }
+
+      .flavor-copy-slide.is-active {
+        pointer-events: auto;
+      }
+
+      .flavor-step-tag {
+        margin-bottom: 0.85rem;
+        opacity: 0.82;
+      }
+
+      .flavor-headline {
+        font-size: clamp(2.85rem, 5.4vw, 5.4rem);
+        line-height: 0.9;
+        margin-bottom: 1.1rem;
+      }
+
+      .flavor-headline .word-wrap,
+      .flavor-desc .word-wrap {
+        display: inline-block;
+        overflow: hidden;
+        vertical-align: top;
+      }
+
+      .flavor-headline .word,
+      .flavor-desc .word {
+        display: inline-block;
+        will-change: transform, opacity;
+      }
+
+      .flavor-desc {
+        font-size: clamp(0.95rem, 1.15vw, 1.05rem);
+        line-height: 1.55;
+        max-width: 39ch;
+        margin-bottom: 1.35rem;
+        opacity: 0.88;
+      }
+
+      .flavor-pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-bottom: 1.6rem;
+      }
+
+      .flavor-pill {
+        padding: 0.38rem 0.85rem;
+        border-radius: 999px;
+        border: 1px solid currentColor;
+        font-size: 0.76rem;
+        font-weight: 500;
+        opacity: 0.86;
+        white-space: nowrap;
+        will-change: transform, opacity;
+      }
+
+      .flavor-build-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.55rem;
+        padding: 0.75rem 1.35rem;
+        border-radius: 999px;
+        border: 1px solid currentColor;
+        font-size: 0.85rem;
+        font-weight: 600;
+        min-height: 44px;
+        white-space: nowrap;
+        transition: transform 0.18s var(--ease-out-expo), background-color 0.2s ease;
+      }
+
+      .flavor-build-btn:hover {
+        transform: translateY(-2px);
+        background-color: rgba(255, 255, 255, 0.14);
+      }
+
+      /* Center Product & Ingredients Stage */
+      .showcase-center {
+        position: relative;
+        height: min(74vh, 660px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        perspective: 1100px;
+      }
+
+      .cone-tilt-wrapper {
+        position: relative;
+        width: min(390px, 76vw);
+        height: min(560px, 64vh);
+        transform-style: preserve-3d;
+        will-change: transform;
+        z-index: 4;
+      }
+
+      .showcase-cone-item {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        will-change: transform, opacity;
+      }
+
+      .ribbon-layer {
+        position: absolute;
+        inset: -6% -12%;
+        z-index: 6;
+        pointer-events: none;
+        will-change: transform, clip-path, opacity;
+      }
+
+      .ribbon-layer.is-disabled {
+        display: none;
+      }
+
+      /* 3 Depth Layers of Supporting Ingredient Cutouts */
+      .ingredients-stage {
+        position: absolute;
+        inset: -12% -26%;
+        pointer-events: none;
+        z-index: 5;
+      }
+
+      .flavor-ingredients-group {
+        position: absolute;
+        inset: 0;
+      }
+
+      .ingredient-item {
+        position: absolute;
+        will-change: transform, opacity;
+      }
+
+      .ingredient-item img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+
+      .ingredient-item.depth-far {
+        width: clamp(46px, 5vw, 72px);
+        height: clamp(46px, 5vw, 72px);
+        z-index: 2;
+        opacity: 0.85;
+        filter: blur(2px);
+      }
+
+      .ingredient-item.depth-mid {
+        width: clamp(64px, 7.2vw, 102px);
+        height: clamp(64px, 7.2vw, 102px);
+        z-index: 5;
+      }
+
+      .ingredient-item.depth-near {
+        width: clamp(82px, 9.2vw, 128px);
+        height: clamp(82px, 9.2vw, 128px);
+        z-index: 8;
+        filter: blur(6px);
+      }
+
+      /* Right Stat Counter & Vertical Index */
+      .showcase-right {
+        position: relative;
+        z-index: 6;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        justify-content: space-between;
+        height: min(62vh, 520px);
+      }
+
+      .temp-badge-wrap {
+        position: relative;
+        width: 126px;
+        height: 126px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .temp-ring-svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        will-change: transform;
+      }
+
+      .stat-badge-label {
+        font-family: var(--font-mono);
+        font-size: 0.54rem;
+        letter-spacing: 0.14em;
+        opacity: 0.72;
+        margin-bottom: 0.1rem;
+      }
+
+      .temp-readout {
+        font-family: var(--font-display);
+        font-size: 2.15rem;
+        line-height: 1;
+        letter-spacing: -0.02em;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .vertical-index {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 0.55rem;
+      }
+
+      .index-btn {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+        letter-spacing: 0.13em;
+        text-transform: uppercase;
+        opacity: 0.45;
+        padding: 0.25rem 0;
+        transition: opacity 0.25s ease, transform 0.25s var(--ease-out-expo);
+      }
+
+      .index-btn:hover {
+        opacity: 0.85;
+      }
+
+      .index-btn.is-active {
+        opacity: 1;
+        font-weight: 600;
+        transform: translateX(-4px);
+      }
+
+      .index-dash {
+        width: 14px;
+        height: 1px;
+        background: currentColor;
+        transform: scaleX(0.35);
+        transform-origin: right center;
+        transition: transform 0.25s var(--ease-out-expo);
+      }
+
+      .index-btn.is-active .index-dash {
+        transform: scaleX(1.3);
+      }
+
+      .flavor-specs {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 0.3rem;
+        text-align: right;
+        opacity: 0.78;
+      }
+
+      .showcase-bottom-hint {
+        position: absolute;
+        bottom: 1.25rem;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 7;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        opacity: 0.72;
+        white-space: nowrap;
+      }
+
+      .showcase-step-bar {
+        position: absolute;
+        bottom: 1.25rem;
+        left: clamp(1.25rem, 4vw, 3.5rem);
+        z-index: 7;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+      }
+
+      .step-pips {
+        display: flex;
+        gap: 0.35rem;
+      }
+
+      .step-pip {
+        width: 18px;
+        height: 2px;
+        background: currentColor;
+        opacity: 0.28;
+        transition: opacity 0.25s ease, width 0.25s ease;
+      }
+
+      .step-pip.is-active {
+        opacity: 1;
+        width: 30px;
+      }
+
+      /* =====================================================================
+         SECTION 4: THE KITCHEN LAB (CANVAS IMAGE SEQUENCE)
+      ===================================================================== */
+      .churnhouse-section {
+        position: relative;
+        width: 100%;
+        height: 100vh;
+        min-height: 620px;
+        background-color: #f6f2eb;
+        color: #191316;
+        overflow: hidden;
+      }
+
+      .churnhouse-canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 1;
+      }
+
+      .churnhouse-overlay {
+        position: relative;
+        z-index: 4;
+        width: min(1280px, 100%);
+        height: 100%;
+        margin: 0 auto;
+        padding: 88px clamp(1.25rem, 4vw, 3.5rem) 3rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        pointer-events: none;
+      }
+
+      .churn-beat {
+        position: absolute;
+        left: clamp(1.25rem, 4vw, 3.5rem);
+        bottom: clamp(2.5rem, 8vh, 5.5rem);
+        max-width: 680px;
+        will-change: transform, opacity;
+      }
+
+      .churn-beat--matcha {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+
+      .churn-kicker {
+        margin-bottom: 0.75rem;
+        opacity: 0.72;
+      }
+
+      .churn-title {
+        font-size: clamp(3rem, 7.6vw, 6.8rem);
+        line-height: 0.88;
+        margin-bottom: 0.9rem;
+      }
+
+      .churn-body {
+        font-size: clamp(0.95rem, 1.25vw, 1.1rem);
+        max-width: 42ch;
+        opacity: 0.8;
+      }
+
+      .churn-stage-list {
+        position: absolute;
+        right: clamp(1.25rem, 4vw, 3.5rem);
+        top: 50%;
+        transform: translateY(-50%);
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 0.45rem;
+        z-index: 5;
+      }
+
+      .churn-stage-item {
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+        letter-spacing: 0.14em;
+        opacity: 0.35;
+        transition: opacity 0.25s ease;
+      }
+
+      .churn-stage-item.is-active {
+        opacity: 1;
+        font-weight: 600;
+      }
+
+      /* =====================================================================
+         SECTION 5: LINEUP DROP ROW (PURPLE DROP ROW + MONO LIST)
+      ===================================================================== */
+      .scoops-section {
+        position: relative;
+        width: 100%;
+        min-height: 100vh;
+        background-color: var(--bg-purple);
+        color: var(--ink-light);
+        padding: clamp(5rem, 10vh, 7.5rem) clamp(1.25rem, 4vw, 3.5rem);
+        display: flex;
+        align-items: center;
+        overflow: hidden;
+      }
+
+      .scoops-inner {
+        width: min(1320px, 100%);
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: 1.45fr 0.85fr;
+        gap: clamp(2rem, 5vw, 5rem);
+        align-items: center;
+      }
+
+      .scoops-stage-col {
+        display: flex;
+        flex-direction: column;
+        gap: 2.5rem;
+      }
+
+      .scoops-header .mono-label {
+        color: rgba(252, 250, 247, 0.72);
+        margin-bottom: 0.75rem;
+        display: block;
+      }
+
+      .scoops-title {
+        font-size: clamp(3rem, 6.5vw, 5.8rem);
+      }
+
+      .scoops-row {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        gap: clamp(0.5rem, 1.5vw, 1.25rem);
+        align-items: end;
+        padding-top: 1.5rem;
+      }
+
+      .scoop-slot {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.75rem;
+        cursor: pointer;
+        will-change: transform, opacity;
+      }
+
+      .scoop-visual {
+        width: clamp(72px, 9vw, 128px);
+        height: clamp(72px, 9vw, 128px);
+        transform-origin: center bottom;
+        will-change: transform;
+        transition: filter 0.2s ease;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+      }
+
+      .scoop-slot:hover .scoop-visual,
+      .scoop-slot.is-highlighted .scoop-visual {
+        filter: drop-shadow(0 14px 20px rgba(0, 0, 0, 0.35));
+      }
+
+      .scoop-shadow {
+        width: 68%;
+        height: 8px;
+        border-radius: 50%;
+        background: rgba(14, 7, 32, 0.42);
+        filter: blur(4px);
+      }
+
+      .scoops-mono-list {
+        border-top: 1px solid rgba(252, 250, 247, 0.2);
+      }
+
+      .scoop-list-row {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 1.05rem 0.5rem;
+        border-bottom: 1px solid rgba(252, 250, 247, 0.16);
+        cursor: pointer;
+        transition: background-color 0.2s ease, padding-left 0.22s var(--ease-out-expo);
+      }
+
+      .scoop-list-row:hover,
+      .scoop-list-row.is-highlighted {
+        background-color: rgba(252, 250, 247, 0.08);
+        padding-left: 1rem;
+      }
+
+      .scoop-list-name {
+        font-family: var(--font-mono);
+        font-size: 0.85rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        font-weight: 600;
+      }
+
+      .scoop-list-sub {
+        font-size: 0.82rem;
+        color: rgba(252, 250, 247, 0.72);
+        text-align: right;
+      }
+
+      /* =====================================================================
+         SECTION 6: BUILD AN ORDER (INTERACTIVE CONFIGURATOR, NO SCRUB)
+      ===================================================================== */
+      .builder-section {
+        position: relative;
+        width: 100%;
+        background-color: var(--bg-cream);
+        color: var(--ink-dark);
+        padding: clamp(5rem, 10vh, 8rem) clamp(1.25rem, 4vw, 3.5rem);
+      }
+
+      .builder-inner {
+        width: min(1240px, 100%);
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: 0.95fr 1.05fr;
+        gap: clamp(2rem, 5vw, 4.5rem);
+        align-items: center;
+      }
+
+      .builder-preview-card {
+        position: relative;
+        border-radius: 28px;
+        min-height: 520px;
+        padding: 2.25rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        overflow: hidden;
+        transition: background-color 0.45s var(--ease-out-expo), color 0.35s ease;
+        border: 1px solid rgba(25, 19, 22, 0.08);
+      }
+
+      .builder-preview-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 1rem;
+        position: relative;
+        z-index: 3;
+      }
+
+      .builder-forecast-name {
+        font-family: var(--font-display);
+        font-size: clamp(2rem, 3.4vw, 3rem);
+        line-height: 0.92;
+        text-transform: uppercase;
+        margin-top: 0.35rem;
+      }
+
+      .builder-cone-stage {
+        position: relative;
+        height: 340px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0.5rem 0;
+      }
+
+      .builder-cone-visual {
+        width: 260px;
+        height: 340px;
+        transition: opacity 0.24s ease, transform 0.35s var(--ease-out-expo);
+      }
+
+      .builder-cone-visual.is-swapping {
+        opacity: 0;
+        transform: scale(0.94) translateY(8px);
+      }
+
+      .builder-preview-meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+        position: relative;
+        z-index: 3;
+        opacity: 0.84;
+      }
+
+      .builder-controls {
+        display: flex;
+        flex-direction: column;
+        gap: 2rem;
+      }
+
+      .builder-header .mono-label {
+        opacity: 0.65;
+        margin-bottom: 0.6rem;
+        display: block;
+      }
+
+      .builder-title {
+        font-size: clamp(2.8rem, 5.2vw, 4.8rem);
+        margin-bottom: 0.65rem;
+      }
+
+      .builder-sub {
+        color: rgba(25, 19, 22, 0.72);
+        max-width: 44ch;
+        font-size: 0.98rem;
+      }
+
+      .control-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+      }
+
+      .control-group-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .pill-group {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.55rem;
+      }
+
+      .choice-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.58rem 1.05rem;
+        border-radius: 999px;
+        border: 1px solid rgba(25, 19, 22, 0.22);
+        background: rgba(255, 255, 255, 0.55);
+        font-size: 0.84rem;
+        font-weight: 500;
+        min-height: 40px;
+        white-space: nowrap;
+        transition: transform 0.15s var(--ease-out-expo), background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+      }
+
+      .choice-pill:hover {
+        transform: translateY(-1px);
+        border-color: rgba(25, 19, 22, 0.55);
+      }
+
+      .choice-pill.is-selected {
+        background-color: #191316;
+        color: #fcfaf7;
+        border-color: #191316;
+      }
+
+      .swatch-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        border: 1px solid rgba(0, 0, 0, 0.16);
+        flex-shrink: 0;
+      }
+
+      .builder-action-row {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1.25rem;
+        padding-top: 0.5rem;
+      }
+
+      .order-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.65rem;
+        padding: 0.95rem 2rem;
+        border-radius: 999px;
+        background-color: #191316;
+        color: #fcfaf7;
+        font-size: 0.95rem;
+        font-weight: 600;
+        min-height: 48px;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+        transition: transform 0.18s var(--ease-out-expo), background-color 0.2s ease;
+      }
+
+      .order-btn:hover {
+        transform: translateY(-2px);
+        background-color: #2d3ae8;
+      }
+
+      .order-status {
+        font-family: var(--font-mono);
+        font-size: 0.78rem;
+        color: #1d5c32;
+        min-height: 1.25rem;
+      }
+
+      /* =====================================================================
+         SECTION 7: FOOTER (MATCHED TO SITE PALETTE: BLUSH/CREAM + COBALT + INK)
+      ===================================================================== */
+      .site-footer {
+        position: relative;
+        width: 100%;
+        background-color: var(--bg-hero);
+        color: var(--ink-dark);
+        border-top: 1px solid rgba(25, 19, 22, 0.12);
+        padding: clamp(4rem, 8vh, 6rem) clamp(1.25rem, 4vw, 3.5rem) 2.5rem;
+        overflow: hidden;
+      }
+
+      .footer-wordmark-stage {
+        width: 100%;
+        display: flex;
+        justify-content: center;
+        align-items: baseline;
+        gap: 0.08em;
+        margin-bottom: clamp(2.75rem, 6vh, 4.5rem);
+        overflow: hidden;
+      }
+
+      .footer-word-half {
+        font-family: var(--font-display);
+        font-size: clamp(4.5rem, 23vw, 22rem);
+        line-height: 0.82;
+        text-transform: uppercase;
+        letter-spacing: -0.02em;
+        color: var(--bg-blue);
+        will-change: transform, opacity;
+      }
+
+      .footer-grid {
+        width: min(1320px, 100%);
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: 1.45fr 1fr 1fr 1fr;
+        gap: clamp(2rem, 4vw, 3.5rem);
+        padding-bottom: 3rem;
+        border-bottom: 1px solid rgba(25, 19, 22, 0.14);
+      }
+
+      .footer-brand-lockup {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.55rem;
+        font-family: var(--font-display);
+        font-size: 1.5rem;
+        letter-spacing: 0.05em;
+        margin-bottom: 0.65rem;
+      }
+
+      .footer-brand-note {
+        font-size: 0.92rem;
+        color: rgba(25, 19, 22, 0.72);
+        max-width: 34ch;
+        margin-bottom: 1.4rem;
+      }
+
+      .footer-newsletter-title {
+        font-size: 0.95rem;
+        font-weight: 600;
+        margin-bottom: 0.75rem;
+      }
+
+      .newsletter-form {
+        display: flex;
+        gap: 0.55rem;
+        max-width: 420px;
+      }
+
+      .newsletter-input {
+        flex: 1;
+        min-width: 0;
+        padding: 0.72rem 1.1rem;
+        border-radius: 999px;
+        border: 1px solid rgba(25, 19, 22, 0.22);
+        background: rgba(255, 255, 255, 0.68);
+        color: var(--ink-dark);
+        font-size: 0.9rem;
+        min-height: 44px;
+        transition: border-color 0.2s ease, background-color 0.2s ease;
+      }
+
+      .newsletter-input:focus {
+        border-color: var(--bg-blue);
+        background: #ffffff;
+        outline: none;
+      }
+
+      .newsletter-input::placeholder {
+        color: rgba(25, 19, 22, 0.48);
+      }
+
+      .newsletter-submit {
+        padding: 0.72rem 1.4rem;
+        border-radius: 999px;
+        background: var(--bg-blue);
+        color: #ffffff;
+        font-weight: 600;
+        font-size: 0.86rem;
+        min-height: 44px;
+        white-space: nowrap;
+        transition: transform 0.15s var(--ease-out-expo), background-color 0.2s ease;
+      }
+
+      .newsletter-submit:hover {
+        transform: translateY(-1px);
+        background: var(--bg-purple);
+      }
+
+      .newsletter-feedback {
+        margin-top: 0.65rem;
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        color: #1b6b3a;
+        min-height: 1.1rem;
+      }
+
+      .footer-col-title {
+        margin-bottom: 1rem;
+        color: rgba(25, 19, 22, 0.58);
+      }
+
+      .footer-links-list {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 0.6rem;
+      }
+
+      .footer-links-list a {
+        font-size: 0.92rem;
+        font-weight: 500;
+        color: rgba(25, 19, 22, 0.82);
+        transition: color 0.2s ease;
+      }
+
+      .footer-links-list a:hover {
+        color: var(--bg-blue);
+      }
+
+      .footer-hours-copy {
+        font-size: 0.9rem;
+        color: rgba(25, 19, 22, 0.78);
+        line-height: 1.65;
+        margin-bottom: 1.15rem;
+      }
+
+      .footer-socials {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.45rem;
+      }
+
+      .footer-social-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.42rem 0.78rem;
+        border-radius: 999px;
+        border: 1px solid rgba(25, 19, 22, 0.22);
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+        letter-spacing: 0.1em;
+        color: var(--ink-dark);
+        background: rgba(255, 255, 255, 0.45);
+        min-height: 34px;
+        transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.15s var(--ease-out-expo);
+      }
+
+      .footer-social-btn:hover {
+        background: var(--ink-dark);
+        color: #ffffff;
+        border-color: var(--ink-dark);
+        transform: translateY(-1px);
+      }
+
+      .footer-bottom {
+        width: min(1320px, 100%);
+        margin: 1.75rem auto 0;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        color: rgba(25, 19, 22, 0.64);
+      }
+
+      .footer-bottom-links {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+      }
+
+      .footer-top-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.45rem 0.9rem;
+        border-radius: 999px;
+        border: 1px solid rgba(25, 19, 22, 0.2);
+        color: var(--ink-dark);
+        min-height: 36px;
+        transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s var(--ease-out-expo);
+      }
+
+      .footer-top-btn:hover {
+        background: rgba(255, 255, 255, 0.65);
+        border-color: var(--ink-dark);
+        transform: translateY(-1px);
+      }
+
+      /* =====================================================================
+         RESPONSIVE (MOBILE <= 899px)
+      ===================================================================== */
+      @media (max-width: 899px) {
+        .site-nav {
+          height: 56px;
+          gap: 0.75rem;
+        }
+
+        .nav-links {
+          display: none;
+        }
+
+        .hero-section {
+          padding-top: 72px;
+        }
+
+        .hero-cones-row {
+          grid-template-columns: repeat(3, 1fr);
+          gap: 0.5rem;
+        }
+
+        .hero-cone-item {
+          height: clamp(118px, 20vh, 165px);
+        }
+
+        .hero-bottom {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 1rem;
+        }
+
+        .hero-scroll-hint {
+          flex-direction: row;
+          align-items: center;
+        }
+
+        .scroll-line {
+          width: 28px;
+          height: 1px;
+        }
+
+        .showcase-grid {
+          grid-template-columns: 1fr;
+          grid-template-rows: auto 1fr auto;
+          padding-top: 66px;
+          padding-bottom: 3rem;
+          gap: 0.5rem;
+        }
+
+        .showcase-center {
+          order: 1;
+          height: 36vh;
+          min-height: 240px;
+        }
+
+        .cone-tilt-wrapper {
+          width: min(220px, 58vw);
+          height: min(300px, 34vh);
+        }
+
+        .showcase-ghost-word {
+          font-size: clamp(4.5rem, 19vw, 9rem);
+        }
+
+        .ingredients-stage {
+          inset: -6% -12%;
+        }
+
+        .ingredient-item.depth-far {
+          width: 36px;
+          height: 36px;
+        }
+
+        .ingredient-item.depth-mid {
+          width: 48px;
+          height: 48px;
+        }
+
+        .ingredient-item.depth-near {
+          width: 60px;
+          height: 60px;
+        }
+
+        .showcase-left {
+          order: 2;
+          min-height: 230px;
+        }
+
+        .flavor-headline {
+          font-size: clamp(2.1rem, 9vw, 3.2rem);
+          margin-bottom: 0.55rem;
+        }
+
+        .flavor-desc {
+          font-size: 0.875rem;
+          margin-bottom: 0.75rem;
+        }
+
+        .flavor-pills {
+          margin-bottom: 0.9rem;
+        }
+
+        .showcase-right {
+          order: 3;
+          flex-direction: row;
+          align-items: center;
+          justify-content: space-between;
+          height: auto;
+          width: 100%;
+        }
+
+        .temp-badge-wrap {
+          width: 78px;
+          height: 78px;
+        }
+
+        .temp-readout {
+          font-size: 1.35rem;
+        }
+
+        .vertical-index,
+        .flavor-specs,
+        .showcase-bottom-hint {
+          display: none;
+        }
+
+        .churn-stage-list {
+          display: none;
+        }
+
+        .scoops-inner,
+        .builder-inner,
+        .footer-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .scoops-row {
+          grid-template-columns: repeat(3, 1fr);
+          row-gap: 1.5rem;
+        }
+
+        .builder-preview-card {
+          min-height: 410px;
+        }
+
+        .newsletter-form {
+          flex-direction: column;
+        }
+      }
+
+      /* =====================================================================
+         PREFERS REDUCED MOTION
+      ===================================================================== */
+      @media (prefers-reduced-motion: reduce) {
+        .scroll-line::after {
+          animation: none;
+        }
+
+        .showcase-section {
+          height: auto;
+          overflow: visible;
+        }
+
+        .showcase-grid {
+          height: auto;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Subtle 3% Film Grain -->
+    <div class="film-grain" aria-hidden="true"></div>
+
+    <!-- Minimal Preloader -->
+    <div class="loader" id="preloader" role="status" aria-live="polite">
+      <div class="loader-brand">
+        <svg class="brand-stars" viewBox="0 0 28 16" fill="currentColor" aria-hidden="true">
+          <path d="M7 0L8.8 5.2L14 7L8.8 8.8L7 14L5.2 8.8L0 7L5.2 5.2Z" />
+          <path d="M21 2L22.5 6.5L27 8L22.5 9.5L21 14L19.5 9.5L15 8L19.5 6.5Z" />
+        </svg>
+        <span>HOTPLATE</span>
+      </div>
+      <div class="loader-track">
+        <div class="loader-fill" id="loader-fill"></div>
+      </div>
+      <div class="loader-percent" id="loader-percent">0%</div>
+      <div class="loader-status" id="loader-status">PREPARING SIGNATURES</div>
+    </div>
+
+    <!-- Fixed 3-Zone Top Navigation -->
+    <header class="site-nav" id="site-nav">
+      <a href="#hero" class="nav-brand" data-scroll-target="#hero">
+        <svg class="brand-stars" viewBox="0 0 28 16" fill="currentColor" aria-hidden="true">
+          <path d="M7 0L8.8 5.2L14 7L8.8 8.8L7 14L5.2 8.8L0 7L5.2 5.2Z" />
+          <path d="M21 2L22.5 6.5L27 8L22.5 9.5L21 14L19.5 9.5L15 8L19.5 6.5Z" />
+        </svg>
+        <span>HOTPLATE</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#showcase" data-scroll-target="#showcase">Collection</a>
+        <a href="#churnhouse" data-scroll-target="#churnhouse">Kitchen</a>
+        <a href="#scoops" data-scroll-target="#scoops">Lineup</a>
+        <a href="#builder" data-scroll-target="#builder">Build</a>
+      </nav>
+
+      <button type="button" class="nav-cta" data-scroll-target="#builder">
+        <span>Build an order</span>
+        <span aria-hidden="true">→</span>
+      </button>
+    </header>
+
+    <main id="main-content">
+      <!-- SECTION 1: HERO -->
+      <section class="hero-section" id="hero">
+        <div class="hero-cones-row" id="hero-cones-row"></div>
+
+        <div class="hero-bottom">
+          <div class="hero-copy-block">
+            <span class="mono-label hero-kicker" id="hero-kicker">SIGNATURE COLLECTION · 06 PLATES</span>
+            <h1 class="display-heading hero-title" id="hero-title">
+              <span class="line-mask"><span>MADE FOR</span></span>
+              <span class="line-mask"><span>ANY CRAVING.</span></span>
+            </h1>
+            <p class="hero-sub" id="hero-sub">
+              Six house signatures. Every one of them cooked, scooped, or baked to order.
+            </p>
+          </div>
+
+          <div class="hero-scroll-hint" id="hero-scroll-hint">
+            <span class="mono-label">SCROLL TO EXPLORE THE COLLECTION</span>
+            <div class="scroll-line" aria-hidden="true"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 2: "SIX PLATES. ONE KITCHEN." -->
+      <section class="intro-section" id="intro">
+        <div class="intro-ghost-lane intro-ghost-lane--top" id="intro-ghost-top" aria-hidden="true">
+          CRUNCH &nbsp; ARRABBIATA &nbsp; SPICED &nbsp; STRAWBERRY &nbsp; COOKIES &nbsp; SUPREME
+        </div>
+
+        <div class="intro-center" id="intro-center">
+          <p class="mono-label intro-kicker">THE SIGNATURE GALLERY</p>
+          <h2 class="display-heading intro-headline" id="intro-headline">
+            SIX PLATES.<br />ONE KITCHEN.
+          </h2>
+        </div>
+
+        <div class="intro-ghost-lane intro-ghost-lane--bottom" id="intro-ghost-bottom" aria-hidden="true">
+          SUPREME &nbsp; COOKIES &nbsp; STRAWBERRY &nbsp; SPICED &nbsp; ARRABBIATA &nbsp; CRUNCH
+        </div>
+      </section>
+
+      <!-- SECTION 3: COLLECTION SHOWCASE (SINGLE PINNED MASTER TIMELINE) -->
+      <section class="showcase-section" id="showcase" aria-label="Product collection">
+        <div class="showcase-ghost-layer" id="showcase-ghost-layer" aria-hidden="true"></div>
+
+        <div class="showcase-grid">
+          <!-- Left Copy Column -->
+          <div class="showcase-left" id="showcase-left"></div>
+
+          <!-- Center Product, Realism Layers & 3-Layer Floating Ingredients -->
+          <div class="showcase-center" id="showcase-center">
+            <div class="ingredients-stage" id="ingredients-stage" aria-hidden="true"></div>
+            <div class="cone-tilt-wrapper" id="cone-tilt-wrapper">
+              <div class="ribbon-layer" id="showcase-ribbon" aria-hidden="true"></div>
+            </div>
+          </div>
+
+          <!-- Right Stat Readout & Vertical Progress Index -->
+          <div class="showcase-right">
+            <div class="temp-badge-wrap">
+              <svg
+                class="temp-ring-svg"
+                id="temp-ring-svg"
+                viewBox="0 0 140 140"
+                aria-hidden="true"
+              >
+                <defs>
+                  <path
+                    id="tempCirclePath"
+                    d="M 70, 70 m -54, 0 a 54,54 0 1,1 108,0 a 54,54 0 1,1 -108,0"
+                  />
+                </defs>
+                <text
+                  fill="currentColor"
+                  font-family="JetBrains Mono, monospace"
+                  font-size="8.2"
+                  letter-spacing="2.4"
+                >
+                  <textPath href="#tempCirclePath">
+                    HOTPLATE KITCHEN • PLATED TO ORDER • FRESH •
+                  </textPath>
+                </text>
+              </svg>
+              <span class="stat-badge-label" id="stat-badge-label">SERVING WT</span>
+              <div class="temp-readout tabular-nums" id="temp-readout">340g</div>
+            </div>
+
+            <nav class="vertical-index" id="vertical-index" aria-label="Collection index"></nav>
+
+            <div class="flavor-specs mono-label" id="flavor-specs">
+              <span id="spec-texture">FINISH · CRISPY GLAZE</span>
+              <span id="spec-pair">PAIRS · LATE NIGHTS</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-step-bar">
+          <span class="mono-label tabular-nums" id="showcase-step-label">STEP 01 / 06</span>
+          <div class="step-pips" id="step-pips" aria-hidden="true"></div>
+        </div>
+
+        <div class="showcase-bottom-hint mono-label">SCROLL TO EXPLORE THE COLLECTION</div>
+      </section>
+
+      <!-- SECTION 4: THE KITCHEN LAB (CANVAS IMAGE SEQUENCE) -->
+      <section class="churnhouse-section" id="churnhouse">
+        <canvas class="churnhouse-canvas" id="churnhouse-canvas" aria-hidden="true"></canvas>
+
+        <div class="churnhouse-overlay">
+          <div class="mono-label">THE KITCHEN · PREP HOUSE</div>
+
+          <div class="churn-beat churn-beat--splash" id="churn-beat-splash">
+            <p class="mono-label churn-kicker">STEP 01 · COLD EMULSION</p>
+            <h2 class="display-heading churn-title">CREAM,<br />WHIPPED COLD.</h2>
+            <p class="churn-body">
+              House sauces, fresh dairy bases, and crisp batters prepped in small morning runs.
+            </p>
+          </div>
+
+          <div class="churn-beat churn-beat--matcha" id="churn-beat-matcha">
+            <p class="mono-label churn-kicker">STEP 02 · SEASONING</p>
+            <h2 class="display-heading churn-title">SPICE,<br />GROUND DAILY.</h2>
+            <p class="churn-body">
+              Smoked paprika, cracked chili, and toasted herbs folded straight off the pass.
+            </p>
+          </div>
+        </div>
+
+        <div class="churn-stage-list" id="churn-stage-list" aria-hidden="true">
+          <span class="churn-stage-item is-active" data-beat="0">PREP 01</span>
+          <span class="churn-stage-item" data-beat="1">WHIP 02</span>
+          <span class="churn-stage-item" data-beat="2">SPICE 03</span>
+          <span class="churn-stage-item" data-beat="3">PLATE 04</span>
+        </div>
+      </section>
+
+      <!-- SECTION 5: COLLECTION LINEUP (PURPLE DROP ROW + MONO LIST) -->
+      <section class="scoops-section" id="scoops">
+        <div class="scoops-inner">
+          <div class="scoops-stage-col">
+            <div class="scoops-header">
+              <span class="mono-label">THE LINEUP · ALL SIGNATURES</span>
+              <h2 class="display-heading scoops-title">PLATED<br />BY HAND.</h2>
+            </div>
+
+            <div class="scoops-row" id="scoops-row"></div>
+          </div>
+
+          <div class="scoops-mono-list" id="scoops-mono-list"></div>
+        </div>
+      </section>
+
+      <!-- SECTION 6: BUILD AN ORDER (INTERACTIVE CONFIGURATOR) -->
+      <section class="builder-section" id="builder">
+        <div class="builder-inner">
+          <div class="builder-preview-card" id="builder-preview-card">
+            <div class="builder-preview-top">
+              <div>
+                <span class="mono-label">SELECTED PLATE</span>
+                <div class="builder-forecast-name" id="builder-forecast-name">DOUBLE CRUNCH</div>
+              </div>
+              <span class="mono-label tabular-nums" id="builder-temp-badge">340G</span>
+            </div>
+
+            <div class="builder-cone-stage">
+              <div class="builder-cone-visual" id="builder-cone-visual"></div>
+            </div>
+
+            <div class="builder-preview-meta mono-label">
+              <span id="builder-summary-cone">HOUSE STANDARD</span>
+              <span id="builder-summary-topping">NO FINISH</span>
+            </div>
+          </div>
+
+          <div class="builder-controls">
+            <div class="builder-header">
+              <span class="mono-label">BUILD AN ORDER</span>
+              <h2 class="display-heading builder-title">PLATE YOUR<br />CRAVING.</h2>
+              <p class="builder-sub">
+                Pick a signature dish, choose your portion style, and add a finishing touch.
+              </p>
+            </div>
+
+            <div class="control-group">
+              <div class="control-group-header">
+                <span class="mono-label">COLLECTION ITEM</span>
+                <span class="mono-label" id="selected-flavor-label">DOUBLE FRIED CHICKEN & CHEDDAR</span>
+              </div>
+              <div class="pill-group" id="builder-flavor-pills"></div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-group-header">
+                <span class="mono-label">PREPARATION</span>
+              </div>
+              <div class="pill-group" id="builder-cone-pills"></div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-group-header">
+                <span class="mono-label">FINISHING TOUCH</span>
+              </div>
+              <div class="pill-group" id="builder-topping-pills"></div>
+            </div>
+
+            <div class="builder-action-row">
+              <button type="button" class="order-btn" id="builder-order-btn">
+                Order · $12.90
+              </button>
+              <span class="order-status" id="builder-order-status" aria-live="polite"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- SECTION 7: FOOTER -->
+    <footer class="site-footer" id="footer">
+      <div class="footer-wordmark-stage" aria-hidden="true">
+        <span class="footer-word-half" id="footer-word-left">HOT</span>
+        <span class="footer-word-half" id="footer-word-right">PLATE</span>
+      </div>
+
+      <div class="footer-grid">
+        <div>
+          <div class="footer-brand-lockup">
+            <svg class="brand-stars" viewBox="0 0 28 16" fill="currentColor" aria-hidden="true">
+              <path d="M7 0L8.8 5.2L14 7L8.8 8.8L7 14L5.2 8.8L0 7L5.2 5.2Z" />
+              <path d="M21 2L22.5 6.5L27 8L22.5 9.5L21 14L19.5 9.5L15 8L19.5 6.5Z" />
+            </svg>
+            <span>HOTPLATE</span>
+          </div>
+          <p class="footer-brand-note">
+            Six house signatures cooked, scooped, or baked fresh to order from a single pass.
+          </p>
+          <p class="footer-newsletter-title">Get the next kitchen drop first.</p>
+          <form class="newsletter-form" id="newsletter-form" novalidate>
+            <label
+              for="newsletter-email"
+              style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0)"
+              >Email address</label
+            >
+            <input
+              type="email"
+              id="newsletter-email"
+              class="newsletter-input"
+              placeholder="you@domain.com"
+              required
+            />
+            <button type="submit" class="newsletter-submit">Subscribe</button>
+          </form>
+          <p class="newsletter-feedback" id="newsletter-feedback" aria-live="polite"></p>
+        </div>
+
+        <div>
+          <p class="mono-label footer-col-title">EXPLORE</p>
+          <ul class="footer-links-list">
+            <li><a href="#hero" data-scroll-target="#hero">Top of Menu</a></li>
+            <li><a href="#showcase" data-scroll-target="#showcase">Collection</a></li>
+            <li><a href="#churnhouse" data-scroll-target="#churnhouse">Kitchen Lab</a></li>
+            <li><a href="#scoops" data-scroll-target="#scoops">The Lineup</a></li>
+            <li><a href="#builder" data-scroll-target="#builder">Build an Order</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <p class="mono-label footer-col-title">KITCHEN</p>
+          <ul class="footer-links-list">
+            <li><a href="/cutout.html">Cutout Studio</a></li>
+            <li><a href="#churnhouse" data-scroll-target="#churnhouse">Prep Notes</a></li>
+            <li><a href="#builder" data-scroll-target="#builder">Private Catering</a></li>
+            <li><a href="mailto:hello@hotplate.kitchen">hello@hotplate.kitchen</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <p class="mono-label footer-col-title">HOURS &amp; PASS</p>
+          <p class="footer-hours-copy">
+            Open Daily · 11:30 – 23:00<br />
+            214 Mercer Pass · Kitchen #02
+          </p>
+          <div class="footer-socials" aria-label="Social channels">
+            <a href="#footer" class="footer-social-btn" data-scroll-target="#showcase">IG</a>
+            <a href="#footer" class="footer-social-btn" data-scroll-target="#showcase">TT</a>
+            <a href="#footer" class="footer-social-btn" data-scroll-target="#churnhouse">YT</a>
+            <a href="#footer" class="footer-social-btn" data-scroll-target="#builder">X</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom mono-label">
+        <span>© 2026 HOTPLATE KITCHEN. ALL RIGHTS RESERVED.</span>
+        <div class="footer-bottom-links">
+          <span>COLLECTION · 06 SIGNATURES</span>
+          <span aria-hidden="true">·</span>
+          <span>SERVED FRESH</span>
+        </div>
+        <button type="button" class="footer-top-btn mono-label" data-scroll-target="#hero">
+          <span>Back to top</span>
+          <span aria-hidden="true">↑</span>
+        </button>
+      </div>
+    </footer>
+
+    <!-- CDN Libraries: GSAP 3.12.5 + ScrollTrigger (cdnjs) & Lenis 1.0.42 (jsDelivr) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@studio-freight/lenis@1.0.42/dist/lenis.min.js"></script>
+
+    <script>
+      (function () {
+        'use strict';
+
+        /* ===================================================================
+           1. TOP CONFIG: ASSET PATHS, FLAGS & PRODUCTS (SWAP DATA HERE)
+        =================================================================== */
+        const BRAND_NAME = 'HOTPLATE';
+        const THEME_LABEL = 'COLLECTION';
+        const USE_RIBBON = false; // Disabled for general products; keep ribbon code intact
+
+        const ASSET_PATHS = {
+          ribbon: '/assets/ribbon.webp',
+          splashFrames: {
+            basePath: '/assets/frames/splash/',
+            count: 120,
+            pad: 4,
+            ext: '.webp'
+          }
+        };
+
+        // Real product data replacing the ice cream flavors config
+        const PRODUCTS = [
+          {
+            id: 'product-1',
+            name: 'Double Crunch Burger',
+            subtitle: 'Double Fried Chicken & Cheddar',
+            headline: 'DOUBLE CRUNCH,\nMELTED GOLD.',
+            ghostWord: 'CRUNCH',
+            description:
+              'Twin buttermilk-fried chicken fillets stacked with sharp cheddar, crisp lettuce, and vine tomato on toasted sesame brioche.',
+            tags: ['Buttermilk crust', 'Aged cheddar', 'Sesame brioche'],
+            statLabel: 'SERVING WT',
+            statValue: 340,
+            statUnit: 'g',
+            texture: 'CRISPY GLAZE',
+            pairsWith: 'COLD SODA',
+            basePrice: 12.9,
+            palette: { bg: 'auto', ink: 'auto', ghost: 'auto' },
+            cutoutSrc: '/assets/products/cutout/product-1.png',
+            cutoutWebpSrc: '/assets/products/cutout/product-1.webp',
+            originalSrc: '/assets/products/original/product-1.jpg',
+            attachedSrc: '/assets/aistudio/WhatsApp_Image_2026-12-10_at_2.07.56_PM__3__37e9559e.jpeg'
+          },
+          {
+            id: 'product-2',
+            name: 'Penne Arrabbiata',
+            subtitle: 'San Marzano & Parmigiano',
+            headline: 'SLOW SIMMER,\nSHARP HEAT.',
+            ghostWord: 'ARRABBIATA',
+            description:
+              'Bronze-die penne tossed in charred San Marzano tomato sauce with cracked chili, fresh herbs, and shaved Parmigiano.',
+            tags: ['Bronze-die penne', 'San Marzano', '24m Parmigiano'],
+            statLabel: 'SERVING WT',
+            statValue: 380,
+            statUnit: 'g',
+            texture: 'AL DENTE',
+            pairsWith: 'GARLIC BREAD',
+            basePrice: 14.5,
+            palette: { bg: 'auto', ink: 'auto', ghost: 'auto' },
+            cutoutSrc: '/assets/products/cutout/product-2.png',
+            cutoutWebpSrc: '/assets/products/cutout/product-2.webp',
+            originalSrc: '/assets/products/original/product-2.jpg',
+            attachedSrc: '/assets/aistudio/WhatsApp_Image_2026-12-10_at_2.07.56_PM__4__7b2c68cc.jpeg'
+          },
+          {
+            id: 'product-3',
+            name: 'Spiced Fries Platter',
+            subtitle: 'Smoked Paprika & Dual Dips',
+            headline: 'CRISPY CUT,\nDOUBLE DIP.',
+            ghostWord: 'SPICED',
+            description:
+              'Hand-cut skin-on fries dusted in smoked paprika and parsley, served beside tangy house ketchup and roasted garlic aioli.',
+            tags: ['Hand-cut russet', 'Smoked paprika', 'Garlic aioli'],
+            statLabel: 'SERVING WT',
+            statValue: 290,
+            statUnit: 'g',
+            texture: 'SHATTER CRISP',
+            pairsWith: 'SHARE TABLES',
+            basePrice: 8.4,
+            palette: { bg: 'auto', ink: 'auto', ghost: 'auto' },
+            cutoutSrc: '/assets/products/cutout/product-3.png',
+            cutoutWebpSrc: '/assets/products/cutout/product-3.webp',
+            originalSrc: '/assets/products/original/product-3.jpg',
+            attachedSrc: '/assets/aistudio/WhatsApp_Image_2026-12-10_at_2.07.56_PM__5__73fb2a78.jpeg'
+          },
+          {
+            id: 'product-4',
+            name: 'Strawberry Gelato Cone',
+            subtitle: 'Crushed Berry & Waffle Shell',
+            headline: 'RIPE BERRY,\nROLLED WARM.',
+            ghostWord: 'STRAWBERRY',
+            description:
+              'Double-scooped roasted strawberry gelato crowned with a whole berry inside a hand-rolled golden waffle cone.',
+            tags: ['Whole berries', 'Sweet cream', 'Crisp waffle'],
+            statLabel: 'SERVING WT',
+            statValue: 185,
+            statUnit: 'g',
+            texture: 'VELVET COLD',
+            pairsWith: 'SUNNY WALKS',
+            basePrice: 6.8,
+            palette: { bg: 'auto', ink: 'auto', ghost: 'auto' },
+            cutoutSrc: '/assets/products/cutout/product-4.png',
+            cutoutWebpSrc: '/assets/products/cutout/product-4.webp',
+            originalSrc: '/assets/products/original/product-4.jpg',
+            attachedSrc: '/assets/aistudio/WhatsApp_Image_2026-12-10_at_2.07.56_PM_3421a5c3.jpeg'
+          },
+          {
+            id: 'product-5',
+            name: 'Cookies & Cream Shake',
+            subtitle: 'Dark Cocoa Crumble & Cream',
+            headline: 'DARK CRUMB,\nWHIPPED TALL.',
+            ghostWord: 'COOKIES',
+            description:
+              'Thick-spun vanilla bean cream layered with dark chocolate fudge, crushed cocoa wafers, and whipped cream.',
+            tags: ['Cocoa wafers', 'Dark fudge', 'Chilled glass'],
+            statLabel: 'VOLUME',
+            statValue: 420,
+            statUnit: 'ml',
+            texture: 'THICK SPUN',
+            pairsWith: 'LATE NIGHTS',
+            basePrice: 7.9,
+            palette: { bg: 'auto', ink: 'auto', ghost: 'auto' },
+            cutoutSrc: '/assets/products/cutout/product-5.png',
+            cutoutWebpSrc: '/assets/products/cutout/product-5.webp',
+            originalSrc: '/assets/products/original/product-5.jpg',
+            attachedSrc: '/assets/aistudio/WhatsApp_Image_2026-12-10_at_2.07.56_PM__1__dbd47b60.jpeg'
+          },
+          {
+            id: 'product-6',
+            name: 'Supreme Slice',
+            subtitle: 'Wood-Fired Pepperoni & Olive',
+            headline: 'BLISTERED CRUST,\nMOLTEN PULL.',
+            ghostWord: 'SUPREME',
+            description:
+              '72-hour fermented sourdough slice baked blistering hot with cupped pepperoni, stretched mozzarella, peppers, and olives.',
+            tags: ['72h sourdough', 'Cup pepperoni', 'Fresh mozzarella'],
+            statLabel: 'SERVING WT',
+            statValue: 245,
+            statUnit: 'g',
+            texture: 'CHARRED CHEW',
+            pairsWith: 'CHILI OIL',
+            basePrice: 6.5,
+            palette: { bg: 'auto', ink: 'auto', ghost: 'auto' },
+            cutoutSrc: '/assets/products/cutout/product-6.png',
+            cutoutWebpSrc: '/assets/products/cutout/product-6.webp',
+            originalSrc: '/assets/products/original/product-6.jpg',
+            attachedSrc: '/assets/aistudio/WhatsApp_Image_2026-12-10_at_2.07.56_PM__2__3838b35a.jpeg'
+          }
+        ];
+
+        const BUILDER_CONFIG = {
+          preps: [
+            { id: 'standard', label: 'House Standard', delta: 0 },
+            { id: 'crisp', label: 'Extra Crisp', delta: 1.0 },
+            { id: 'share', label: 'Double Share', delta: 2.8 }
+          ],
+          finishes: [
+            { id: 'none', label: 'None', delta: 0 },
+            { id: 'aioli', label: 'Roasted Garlic Aioli', delta: 0.9 },
+            { id: 'honey', label: 'Chili Hot Honey', delta: 1.1 },
+            { id: 'parm', label: 'Aged Parmigiano Dust', delta: 0.8 },
+            { id: 'fudge', label: 'Dark Cocoa Drizzle', delta: 0.9 }
+          ]
+        };
+
+        /* ===================================================================
+           2. COLOR SCIENCE: derivePalette(productImage) + WCAG AA CONTRAST
+        =================================================================== */
+        function rgbToHsl(r, g, b) {
+          r /= 255;
+          g /= 255;
+          b /= 255;
+          const max = Math.max(r, g, b);
+          const min = Math.min(r, g, b);
+          let h = 0;
+          let s = 0;
+          const l = (max + min) / 2;
+          if (max !== min) {
+            const d = max - min;
+            s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+            switch (max) {
+              case r:
+                h = (g - b) / d + (g < b ? 6 : 0);
+                break;
+              case g:
+                h = (b - r) / d + 2;
+                break;
+              case b:
+                h = (r - g) / d + 4;
+                break;
+            }
+            h /= 6;
+          }
+          return [h * 360, s, l];
+        }
+
+        function hslToRgb(h, s, l) {
+          h = ((h % 360) + 360) % 360 / 360;
+          let r, g, b;
+          if (s === 0) {
+            r = g = b = l;
+          } else {
+            const hue2rgb = (p, q, t) => {
+              if (t < 0) t += 1;
+              if (t > 1) t -= 1;
+              if (t < 1 / 6) return p + (q - p) * 6 * t;
+              if (t < 1 / 2) return q;
+              if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+              return p;
+            };
+            const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+            const p = 2 * l - q;
+            r = hue2rgb(p, q, h + 1 / 3);
+            g = hue2rgb(p, q, h);
+            b = hue2rgb(p, q, h - 1 / 3);
+          }
+          return [Math.round(r * 255), Math.round(g * 255), Math.round(b * 255)];
+        }
+
+        function rgbToHex(r, g, b) {
+          return (
+            '#' +
+            [r, g, b]
+              .map((v) => Math.max(0, Math.min(255, v)).toString(16).padStart(2, '0'))
+              .join('')
+          );
+        }
+
+        function hexToRgb(hex) {
+          const clean = hex.replace('#', '');
+          const n = parseInt(clean, 16);
+          return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+        }
+
+        function relLuminance(r, g, b) {
+          const toLin = (c) => {
+            c /= 255;
+            return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+          };
+          return 0.2126 * toLin(r) + 0.7152 * toLin(g) + 0.0722 * toLin(b);
+        }
+
+        function contrastRatio(rgb1, rgb2) {
+          const l1 = relLuminance(rgb1[0], rgb1[1], rgb1[2]);
+          const l2 = relLuminance(rgb2[0], rgb2[1], rgb2[2]);
+          return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+        }
+
+        function derivePalette(imgOrCanvas, prevPalette, explicitPalette) {
+          // Sample pixels from opaque subject (ignoring pure-white studio backdrop when sampling JPEGs)
+          const c = document.createElement('canvas');
+          const size = 64;
+          c.width = size;
+          c.height = size;
+          const ctx = c.getContext('2d');
+          ctx.drawImage(imgOrCanvas, 0, 0, size, size);
+          const data = ctx.getImageData(0, 0, size, size).data;
+
+          const bins = new Float32Array(36);
+          let rSum = 0,
+            gSum = 0,
+            bSum = 0,
+            count = 0;
+
+          for (let i = 0; i < data.length; i += 4) {
+            const a = data[i + 3];
+            if (a < 180) continue;
+            const r = data[i],
+              g = data[i + 1],
+              b = data[i + 2];
+            // Ignore near-pure white background pixels if image has not been cut out yet
+            if (r > 242 && g > 242 && b > 242) continue;
+
+            const [h, s, l] = rgbToHsl(r, g, b);
+            rSum += r;
+            gSum += g;
+            bSum += b;
+            count++;
+
+            if (s > 0.16 && l > 0.08 && l < 0.92) {
+              const bin = Math.floor(h / 10) % 36;
+              bins[bin] += s * (1 - Math.abs(l - 0.5));
+            }
+          }
+
+          let maxBin = 0;
+          for (let b = 1; b < 36; b++) {
+            if (bins[b] > bins[maxBin]) maxBin = b;
+          }
+          const domHue = maxBin * 10 + 5;
+          const avgRgb =
+            count > 0
+              ? [Math.round(rSum / count), Math.round(gSum / count), Math.round(bSum / count)]
+              : [120, 95, 80];
+          const [, , avgL] = rgbToHsl(avgRgb[0], avgRgb[1], avgRgb[2]);
+
+          // Determine bg lightness band: 70-88% for light products or 18-30% for dark/very-white products
+          const useDarkBg = avgL < 0.42 || avgL > 0.7;
+          let targetL = useDarkBg ? 0.24 : 0.78;
+          const targetS = useDarkBg ? 0.38 : 0.44;
+
+          const candAnalogousHue = (domHue + 18) % 360;
+          const candCompHue = (domHue + 180) % 360;
+          const rgbAnalog = hslToRgb(candAnalogousHue, targetS, targetL);
+          const rgbComp = hslToRgb(candCompHue, targetS, targetL);
+
+          let chosenHue =
+            contrastRatio(rgbComp, avgRgb) >= contrastRatio(rgbAnalog, avgRgb)
+              ? candCompHue
+              : candAnalogousHue;
+
+          // Ensure no two adjacent sections get nearly identical backgrounds
+          if (prevPalette && prevPalette._hsl) {
+            const [prevH, , prevL] = prevPalette._hsl;
+            const hueDist = Math.min(Math.abs(chosenHue - prevH), 360 - Math.abs(chosenHue - prevH));
+            const lDist = Math.abs(targetL - prevL);
+            if (hueDist < 32 && lDist < 0.2) {
+              chosenHue = (chosenHue + 54) % 360;
+              targetL = prevL > 0.5 ? 0.23 : 0.8;
+            }
+          }
+
+          let bgHex =
+            explicitPalette && explicitPalette.bg && explicitPalette.bg !== 'auto'
+              ? explicitPalette.bg
+              : rgbToHex(...hslToRgb(chosenHue, targetS, targetL));
+
+          const bgRgb = hexToRgb(bgHex);
+          const [bgH, bgS, bgL] = rgbToHsl(bgRgb[0], bgRgb[1], bgRgb[2]);
+          const isDark = relLuminance(bgRgb[0], bgRgb[1], bgRgb[2]) < 0.34;
+
+          let inkHex =
+            explicitPalette && explicitPalette.ink && explicitPalette.ink !== 'auto'
+              ? explicitPalette.ink
+              : isDark
+              ? '#FCFAF7'
+              : '#191316';
+
+          // Ghost word color: bg shifted 12-16% in lightness
+          const ghostL = isDark ? Math.min(0.92, bgL + 0.14) : Math.max(0.12, bgL + 0.13 <= 0.94 ? bgL + 0.13 : bgL - 0.14);
+          let ghostHex =
+            explicitPalette && explicitPalette.ghost && explicitPalette.ghost !== 'auto'
+              ? explicitPalette.ghost
+              : rgbToHex(...hslToRgb(bgH, Math.max(0.18, bgS * 0.85), ghostL));
+
+          const accentHex = rgbToHex(...hslToRgb(domHue, 0.74, 0.48));
+          const shadowRgb = hslToRgb(bgH, Math.min(0.5, bgS), Math.max(0.06, bgL * 0.22));
+          const contactShadow = `rgba(${shadowRgb[0]}, ${shadowRgb[1]}, ${shadowRgb[2]}, ${isDark ? 0.55 : 0.3})`;
+
+          return {
+            bg: bgHex,
+            ink: inkHex,
+            ghost: ghostHex,
+            accent: accentHex,
+            contactShadow,
+            isDark,
+            _hsl: [bgH, bgS, bgL]
+          };
+        }
+
+        /* ===================================================================
+           3. IMAGE PIPELINE: CUTOUT -> @imgly/background-removal -> JPEG FALLBACK
+              + TRIM, ERODE 1px, FEATHER 1px, DEFRINGE, NORMALIZE & COLOR GRADE
+        =================================================================== */
+        const cutoutCache = new Map();
+        const batchLuminanceStats = { referenceLum: null };
+        let bgRemoverModulePromise = null;
+
+        async function checkImageExists(url) {
+          if (!url) return false;
+          try {
+            const res = await fetch(url, { method: 'HEAD' });
+            if (!res.ok) return false;
+            const ct = res.headers.get('content-type') || '';
+            return ct.startsWith('image/');
+          } catch (_) {
+            return false;
+          }
+        }
+
+        function loadImgElement(srcOrBlob) {
+          return new Promise((resolve, reject) => {
+            const img = new Image();
+            img.decoding = 'async';
+            img.crossOrigin = 'anonymous';
+            let objUrl = null;
+            img.onload = () => {
+              if (objUrl) URL.revokeObjectURL(objUrl);
+              if (img.naturalWidth > 0) resolve(img);
+              else reject(new Error('Zero width'));
+            };
+            img.onerror = (e) => {
+              if (objUrl) URL.revokeObjectURL(objUrl);
+              reject(e);
+            };
+            if (srcOrBlob instanceof Blob) {
+              objUrl = URL.createObjectURL(srcOrBlob);
+              img.src = objUrl;
+            } else {
+              img.src = srcOrBlob;
+            }
+          });
+        }
+
+        function refineAndGradeCutout(srcImg) {
+          const maxSide = 900;
+          const scale = Math.min(1, maxSide / Math.max(srcImg.naturalWidth || srcImg.width, srcImg.naturalHeight || srcImg.height));
+          const w = Math.max(1, Math.round((srcImg.naturalWidth || srcImg.width) * scale));
+          const h = Math.max(1, Math.round((srcImg.naturalHeight || srcImg.height) * scale));
+
+          const work = document.createElement('canvas');
+          work.width = w;
+          work.height = h;
+          const ctx = work.getContext('2d');
+          ctx.drawImage(srcImg, 0, 0, w, h);
+
+          const imgData = ctx.getImageData(0, 0, w, h);
+          const data = imgData.data;
+          const len = w * h;
+
+          // 1) Erode 1px on alpha channel
+          const alphaOrig = new Uint8ClampedArray(len);
+          for (let i = 0; i < len; i++) alphaOrig[i] = data[i * 4 + 3];
+
+          const alphaEroded = new Uint8ClampedArray(len);
+          for (let y = 0; y < h; y++) {
+            for (let x = 0; x < w; x++) {
+              let minA = alphaOrig[y * w + x];
+              if (x > 0) minA = Math.min(minA, alphaOrig[y * w + x - 1]);
+              if (x < w - 1) minA = Math.min(minA, alphaOrig[y * w + x + 1]);
+              if (y > 0) minA = Math.min(minA, alphaOrig[(y - 1) * w + x]);
+              if (y < h - 1) minA = Math.min(minA, alphaOrig[(y + 1) * w + x]);
+              alphaEroded[y * w + x] = minA;
+            }
+          }
+
+          // 2) Feather 1px on edge band
+          const alphaFinal = new Uint8ClampedArray(len);
+          for (let y = 0; y < h; y++) {
+            for (let x = 0; x < w; x++) {
+              const idx = y * w + x;
+              const a = alphaEroded[idx];
+              if (a === 255 || a === 0) {
+                alphaFinal[idx] = a;
+                continue;
+              }
+              let sum = 0,
+                cnt = 0;
+              for (let dy = -1; dy <= 1; dy++) {
+                for (let dx = -1; dx <= 1; dx++) {
+                  const yy = Math.min(h - 1, Math.max(0, y + dy));
+                  const xx = Math.min(w - 1, Math.max(0, x + dx));
+                  sum += alphaEroded[yy * w + xx];
+                  cnt++;
+                }
+              }
+              alphaFinal[idx] = Math.min(a, Math.round(sum / cnt));
+            }
+          }
+
+          // 3) Defringe light halos toward nearby opaque interior RGB
+          const copy = new Uint8ClampedArray(data);
+          for (let y = 0; y < h; y++) {
+            for (let x = 0; x < w; x++) {
+              const idx = y * w + x;
+              const a = alphaFinal[idx];
+              if (a === 0 || a >= 245) continue;
+              let rS = 0,
+                gS = 0,
+                bS = 0,
+                c = 0;
+              for (let dy = -3; dy <= 3; dy++) {
+                for (let dx = -3; dx <= 3; dx++) {
+                  const yy = Math.min(h - 1, Math.max(0, y + dy));
+                  const xx = Math.min(w - 1, Math.max(0, x + dx));
+                  const nIdx = yy * w + xx;
+                  if (alphaFinal[nIdx] >= 245) {
+                    const p = nIdx * 4;
+                    rS += copy[p];
+                    gS += copy[p + 1];
+                    bS += copy[p + 2];
+                    c++;
+                  }
+                }
+              }
+              if (c > 0) {
+                const p = idx * 4;
+                const blend = 1 - a / 255;
+                data[p] = Math.round(copy[p] * (1 - blend) + (rS / c) * blend);
+                data[p + 1] = Math.round(copy[p + 1] * (1 - blend) + (gS / c) * blend);
+                data[p + 2] = Math.round(copy[p + 2] * (1 - blend) + (bS / c) * blend);
+              }
+            }
+          }
+
+          // 4) Gentle shared studio color grading: match exposure +6% contrast +4% saturation
+          let lumSum = 0,
+            lumCount = 0;
+          for (let i = 0; i < len; i++) {
+            if (alphaFinal[i] > 200) {
+              const p = i * 4;
+              lumSum += 0.2126 * data[p] + 0.7152 * data[p + 1] + 0.0722 * data[p + 2];
+              lumCount++;
+            }
+          }
+          const meanLum = lumCount > 0 ? lumSum / lumCount : 128;
+          if (!batchLuminanceStats.referenceLum) {
+            batchLuminanceStats.referenceLum = meanLum;
+          }
+          const expGain = Math.min(1.16, Math.max(0.86, batchLuminanceStats.referenceLum / Math.max(20, meanLum)));
+
+          for (let i = 0; i < len; i++) {
+            const a = alphaFinal[i];
+            const p = i * 4;
+            data[p + 3] = a;
+            if (a === 0) continue;
+
+            let r = (data[p] * expGain - 128) * 1.06 + 128;
+            let g = (data[p + 1] * expGain - 128) * 1.06 + 128;
+            let b = (data[p + 2] * expGain - 128) * 1.06 + 128;
+
+            const l = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+            r = l + (r - l) * 1.04;
+            g = l + (g - l) * 1.04;
+            b = l + (b - l) * 1.04;
+
+            data[p] = Math.min(255, Math.max(0, Math.round(r)));
+            data[p + 1] = Math.min(255, Math.max(0, Math.round(g)));
+            data[p + 2] = Math.min(255, Math.max(0, Math.round(b)));
+          }
+
+          // Light unsharp mask (18%)
+          const gradedCopy = new Uint8ClampedArray(data);
+          for (let y = 1; y < h - 1; y++) {
+            for (let x = 1; x < w - 1; x++) {
+              const idx = y * w + x;
+              if (alphaFinal[idx] < 140) continue;
+              const p = idx * 4;
+              for (let ch = 0; ch < 3; ch++) {
+                const blur =
+                  (gradedCopy[p - 4 + ch] +
+                    gradedCopy[p + 4 + ch] +
+                    gradedCopy[p - w * 4 + ch] +
+                    gradedCopy[p + w * 4 + ch] +
+                    gradedCopy[p + ch] * 2) /
+                  6;
+                data[p + ch] = Math.min(
+                  255,
+                  Math.max(0, Math.round(gradedCopy[p + ch] + 0.22 * (gradedCopy[p + ch] - blur)))
+                );
+              }
+            }
+          }
+
+          ctx.putImageData(imgData, 0, 0);
+
+          // 5) Trim transparent padding by alpha bounding box
+          let minX = w,
+            minY = h,
+            maxX = -1,
+            maxY = -1;
+          for (let y = 0; y < h; y++) {
+            for (let x = 0; x < w; x++) {
+              if (alphaFinal[y * w + x] > 10) {
+                if (x < minX) minX = x;
+                if (x > maxX) maxX = x;
+                if (y < minY) minY = y;
+                if (y > maxY) maxY = y;
+              }
+            }
+          }
+          if (maxX < minX || maxY < minY) return work;
+
+          const tw = maxX - minX + 1;
+          const th = maxY - minY + 1;
+
+          // 6) Normalize into shared portrait stage box anchored at baseline
+          const normW = 640;
+          const normH = 820;
+          const padX = 36;
+          const padTop = 36;
+          const padBottom = 46;
+          const availW = normW - padX * 2;
+          const availH = normH - padTop - padBottom;
+          const fitScale = Math.min(availW / tw, availH / th);
+          const drawW = Math.round(tw * fitScale);
+          const drawH = Math.round(th * fitScale);
+          const drawX = Math.round((normW - drawW) / 2);
+          const drawY = Math.round(normH - padBottom - drawH);
+
+          const normCanvas = document.createElement('canvas');
+          normCanvas.width = normW;
+          normCanvas.height = normH;
+          normCanvas
+            .getContext('2d')
+            .drawImage(work, minX, minY, tw, th, drawX, drawY, drawW, drawH);
+
+          return normCanvas;
+        }
+
+        async function getCutoutRemover() {
+          if (!bgRemoverModulePromise) {
+            bgRemoverModulePromise = import(
+              'https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.5.5/+esm'
+            );
+          }
+          const mod = await bgRemoverModulePromise;
+          return mod.removeBackground;
+        }
+
+        async function resolveProductMedia(product, onProgress) {
+          if (cutoutCache.has(product.id)) {
+            return cutoutCache.get(product.id);
+          }
+
+          // Step A: Prefer pre-generated transparent PNG/WebP cutout
+          const cutoutCandidates = [product.cutoutSrc, product.cutoutWebpSrc].filter(Boolean);
+          for (const cUrl of cutoutCandidates) {
+            if (await checkImageExists(cUrl)) {
+              const img = await loadImgElement(cUrl);
+              const normalized = refineAndGradeCutout(img);
+              const result = {
+                url: normalized.toDataURL('image/png'),
+                isFallbackFrame: false,
+                canvas: normalized
+              };
+              cutoutCache.set(product.id, result);
+              return result;
+            }
+          }
+
+          // Step B: Load JPEG if cutout absent, then run background removal
+          const hasOrg = await checkImageExists(product.originalSrc);
+          const jpegUrl = hasOrg ? product.originalSrc : product.attachedSrc;
+          const jpegImg = await loadImgElement(jpegUrl);
+
+          try {
+            const removeBackground = await getCutoutRemover();
+            const timeoutPromise = new Promise((_, reject) =>
+              setTimeout(() => reject(new Error('Background removal timeout')), 25000)
+            );
+            const blob = await Promise.race([
+              removeBackground(jpegUrl, {
+                output: { format: 'image/png', quality: 1 },
+                progress: (key, current, total) => {
+                  if (onProgress && total > 0) {
+                    onProgress(Math.min(99, Math.round((current / total) * 100)));
+                  }
+                }
+              }),
+              timeoutPromise
+            ]);
+
+            const rawCutout = await loadImgElement(blob);
+            const normalized = refineAndGradeCutout(rawCutout);
+            const result = {
+              url: normalized.toDataURL('image/png'),
+              isFallbackFrame: false,
+              canvas: normalized
+            };
+            cutoutCache.set(product.id, result);
+            return result;
+          } catch (_) {
+            const result = {
+              url: jpegUrl,
+              isFallbackFrame: true,
+              canvas: jpegImg
+            };
+            cutoutCache.set(product.id, result);
+            return result;
+          }
+        }
+
+        function createProductSlotElement(product, resolvedMedia, palette, includeRealism) {
+          const slot = document.createElement('div');
+          slot.className = 'product-slot';
+          slot.dataset.productSlot = product.id;
+
+          const wrap = document.createElement('div');
+          wrap.className = 'product-visual-wrap';
+          const initialSrc = resolvedMedia ? resolvedMedia.url : product.cutoutSrc;
+          const isFallback = resolvedMedia ? Boolean(resolvedMedia.isFallbackFrame) : false;
+
+          if (includeRealism) {
+            const shadow = document.createElement('div');
+            shadow.className = 'product-contact-shadow';
+            shadow.style.setProperty('--contact-shadow', palette.contactShadow);
+            wrap.appendChild(shadow);
+
+            const reflection = document.createElement('img');
+            reflection.className = 'product-reflection';
+            reflection.alt = '';
+            reflection.src = initialSrc;
+            reflection.decoding = 'async';
+            wrap.appendChild(reflection);
+
+            const bounce = document.createElement('div');
+            bounce.className = 'product-bounce-light';
+            bounce.style.setProperty('--bounce-color', palette.bg);
+            wrap.appendChild(bounce);
+          }
+
+          const img = document.createElement('img');
+          img.className = 'product-img' + (isFallback ? ' is-jpeg-fallback' : '');
+          img.alt = `${product.name} — ${product.subtitle}`;
+          img.decoding = 'async';
+          img.src = initialSrc;
+          wrap.appendChild(img);
+
+          slot.appendChild(wrap);
+          return slot;
+        }
+
+        function updateAllSlotsForProduct(product, resolvedMedia, palette) {
+          document.querySelectorAll(`[data-product-slot="${product.id}"]`).forEach((slot) => {
+            const img = slot.querySelector('.product-img');
+            const refl = slot.querySelector('.product-reflection');
+            const shadow = slot.querySelector('.product-contact-shadow');
+            const bounce = slot.querySelector('.product-bounce-light');
+
+            if (img) {
+              img.src = resolvedMedia.url;
+              img.classList.toggle('is-jpeg-fallback', Boolean(resolvedMedia.isFallbackFrame));
+            }
+            if (refl) {
+              refl.src = resolvedMedia.url;
+              refl.style.display = resolvedMedia.isFallbackFrame ? 'none' : 'block';
+            }
+            if (shadow && palette) {
+              shadow.style.setProperty('--contact-shadow', palette.contactShadow);
+            }
+            if (bounce && palette) {
+              bounce.style.setProperty('--bounce-color', palette.bg);
+            }
+          });
+        }
+
+        /* ===================================================================
+           4. DOM REFERENCES & INITIAL POPULATION
+        =================================================================== */
+        const heroConesRow = document.getElementById('hero-cones-row');
+        const showcaseGhostLayer = document.getElementById('showcase-ghost-layer');
+        const showcaseLeft = document.getElementById('showcase-left');
+        const coneTiltWrapper = document.getElementById('cone-tilt-wrapper');
+        const ingredientsStage = document.getElementById('ingredients-stage');
+        const showcaseRibbon = document.getElementById('showcase-ribbon');
+        const verticalIndex = document.getElementById('vertical-index');
+        const stepPips = document.getElementById('step-pips');
+        const scoopsRow = document.getElementById('scoops-row');
+        const scoopsMonoList = document.getElementById('scoops-mono-list');
+
+        if (!USE_RIBBON) {
+          showcaseRibbon.classList.add('is-disabled');
+        }
+
+        const heroCones = [];
+        const showcaseCones = [];
+        const showcaseGhosts = [];
+        const showcaseCopies = [];
+        const showcaseIngredientGroups = [];
+        const indexBtns = [];
+        const pipEls = [];
+
+        const INGREDIENT_POSITIONS = [
+          { top: '8%', left: '4%', depth: 'depth-mid', rot: -18 },
+          { top: '14%', right: '6%', depth: 'depth-near', rot: 22 },
+          { top: '44%', left: '0%', depth: 'depth-far', rot: 14 },
+          { top: '52%', right: '4%', depth: 'depth-mid', rot: -26 },
+          { bottom: '12%', left: '16%', depth: 'depth-near', rot: 30 }
+        ];
+
+        function splitWordsHTML(text) {
+          return text
+            .split(' ')
+            .map((w) => `<span class="word-wrap"><span class="word">${w}</span></span>`)
+            .join(' ');
+        }
+
+        // Build structural DOM for each product dynamically
+        PRODUCTS.forEach((product, idx) => {
+          // Fallback initial palette until pixel-derived palette runs on boot
+          product._palette = {
+            bg: '#F4E6D8',
+            ink: '#191316',
+            ghost: '#E4D0BC',
+            accent: '#B54728',
+            contactShadow: 'rgba(25, 19, 22, 0.28)',
+            isDark: false
+          };
+
+          // 1. Hero slot
+          const heroItem = document.createElement('div');
+          heroItem.className = 'hero-cone-item';
+          const heroBob = document.createElement('div');
+          heroBob.className = 'hero-cone-bob';
+          heroBob.appendChild(createProductSlotElement(product, null, product._palette, false));
+          heroItem.appendChild(heroBob);
+          heroConesRow.appendChild(heroItem);
+          heroCones.push({ item: heroItem, bob: heroBob });
+
+          // 2. Showcase ghost word
+          const ghost = document.createElement('div');
+          ghost.className = 'showcase-ghost-word';
+          ghost.textContent = product.ghostWord;
+          showcaseGhostLayer.appendChild(ghost);
+          showcaseGhosts.push(ghost);
+
+          // 3. Showcase product + realism layers
+          const prodEl = document.createElement('div');
+          prodEl.className = 'showcase-cone-item';
+          prodEl.appendChild(createProductSlotElement(product, null, product._palette, true));
+          coneTiltWrapper.appendChild(prodEl);
+          showcaseCones.push(prodEl);
+
+          // 4. Showcase copy slide
+          const [line1, line2] = product.headline.split('\n');
+          const copyEl = document.createElement('div');
+          copyEl.className = 'flavor-copy-slide' + (idx === 0 ? ' is-active' : '');
+          copyEl.innerHTML = `
+            <span class="mono-label flavor-step-tag">${THEME_LABEL} 0${idx + 1} / 0${PRODUCTS.length} · ${product.name.toUpperCase()}</span>
+            <h2 class="display-heading flavor-headline">
+              <div>${splitWordsHTML(line1 || product.name)}</div>
+              <div>${splitWordsHTML(line2 || '')}</div>
+            </h2>
+            <p class="flavor-desc">${splitWordsHTML(product.description)}</p>
+            <div class="flavor-pills">
+              ${product.tags.map((t) => `<span class="flavor-pill">${t}</span>`).join('')}
+            </div>
+            <button type="button" class="flavor-build-btn" data-pick-flavor="${product.id}">
+              <span>Order ${product.name.toLowerCase()}</span>
+              <span aria-hidden="true">→</span>
+            </button>
+          `;
+          showcaseLeft.appendChild(copyEl);
+          showcaseCopies.push(copyEl);
+
+          // 5. Supporting ingredient cutouts (/assets/ingredients/[productId]-1..5.webp; silent skip if missing)
+          const ingGroup = document.createElement('div');
+          ingGroup.className = 'flavor-ingredients-group';
+          const ingItems = [];
+          INGREDIENT_POSITIONS.forEach((pos, j) => {
+            const ingEl = document.createElement('div');
+            ingEl.className = `ingredient-item ${pos.depth}`;
+            if (pos.top) ingEl.style.top = pos.top;
+            if (pos.bottom) ingEl.style.bottom = pos.bottom;
+            if (pos.left) ingEl.style.left = pos.left;
+            if (pos.right) ingEl.style.right = pos.right;
+            ingGroup.appendChild(ingEl);
+            ingItems.push({
+              el: ingEl,
+              depth: pos.depth,
+              rot: pos.rot,
+              src: `/assets/ingredients/${product.id}-${j + 1}.webp`
+            });
+          });
+          ingredientsStage.appendChild(ingGroup);
+          showcaseIngredientGroups.push({ group: ingGroup, items: ingItems });
+
+          // 6. Right vertical progress index
+          const idxBtn = document.createElement('button');
+          idxBtn.type = 'button';
+          idxBtn.className = 'index-btn' + (idx === 0 ? ' is-active' : '');
+          idxBtn.innerHTML = `<span>${product.name} 0${idx + 1}</span><span class="index-dash" aria-hidden="true"></span>`;
+          idxBtn.dataset.flavorIndex = String(idx);
+          verticalIndex.appendChild(idxBtn);
+          indexBtns.push(idxBtn);
+
+          // 7. Bottom step pip
+          const pip = document.createElement('span');
+          pip.className = 'step-pip' + (idx === 0 ? ' is-active' : '');
+          stepPips.appendChild(pip);
+          pipEls.push(pip);
+
+          // 8. Section 5 Lineup Drop Slot & Mono List Row
+          const scoopSlot = document.createElement('div');
+          scoopSlot.className = 'scoop-slot';
+          scoopSlot.dataset.scoopIdx = String(idx);
+          const scoopVisual = document.createElement('div');
+          scoopVisual.className = 'scoop-visual';
+          scoopVisual.appendChild(createProductSlotElement(product, null, product._palette, false));
+          const scoopShadow = document.createElement('div');
+          scoopShadow.className = 'scoop-shadow';
+          scoopSlot.appendChild(scoopVisual);
+          scoopSlot.appendChild(scoopShadow);
+          scoopsRow.appendChild(scoopSlot);
+
+          const listRow = document.createElement('div');
+          listRow.className = 'scoop-list-row';
+          listRow.dataset.scoopIdx = String(idx);
+          listRow.innerHTML = `
+            <span class="scoop-list-name">0${idx + 1} · ${product.name}</span>
+            <span class="scoop-list-sub">${product.subtitle}</span>
+          `;
+          scoopsMonoList.appendChild(listRow);
+        });
+
+        // Lazy-probe supporting ingredient cutouts; skip silently if missing (no shapes/emojis)
+        function loadOptionalIngredients(groupIndex) {
+          const grp = showcaseIngredientGroups[groupIndex];
+          if (!grp || grp.loaded) return;
+          grp.loaded = true;
+          grp.items.forEach(async (item) => {
+            const exists = await checkImageExists(item.src);
+            if (!exists) return;
+            const img = document.createElement('img');
+            img.src = item.src;
+            img.alt = '';
+            img.decoding = 'async';
+            img.loading = 'lazy';
+            item.el.appendChild(img);
+          });
+        }
+
+        /* ===================================================================
+           5. SECTION 4: CANVAS RENDERER (PRESERVED IMAGE SEQUENCE + FALLBACK)
+        =================================================================== */
+        const churnCanvas = document.getElementById('churnhouse-canvas');
+        const churnCtx = churnCanvas.getContext('2d');
+        const splashState = {
+          useExternalFrames: false,
+          frames: new Array(ASSET_PATHS.splashFrames.count).fill(null),
+          progress: 0
+        };
+
+        function padFrame(num, len) {
+          return String(num).padStart(len, '0');
+        }
+
+        function resizeChurnCanvas() {
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const rect = churnCanvas.getBoundingClientRect();
+          churnCanvas.width = Math.max(1, Math.round(rect.width * dpr));
+          churnCanvas.height = Math.max(1, Math.round(rect.height * dpr));
+          churnCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          renderChurnCanvas(splashState.progress);
+        }
+
+        function drawCoverImage(ctx, img, w, h) {
+          const ir = img.naturalWidth / img.naturalHeight;
+          const cr = w / h;
+          let dw, dh, dx, dy;
+          if (ir > cr) {
+            dh = h;
+            dw = h * ir;
+            dx = (w - dw) / 2;
+            dy = 0;
+          } else {
+            dw = w;
+            dh = w / ir;
+            dx = 0;
+            dy = (h - dh) / 2;
+          }
+          ctx.drawImage(img, dx, dy, dw, dh);
+        }
+
+        function drawProceduralCreamSplash(ctx, w, h, t) {
+          const cx = w * 0.52;
+          const cy = h * 0.54;
+          const minDim = Math.min(w, h);
+          const peak = Math.sin(Math.min(1, t) * Math.PI);
+          const radius = minDim * (0.11 + t * 0.24);
+
+          const bgGrad = ctx.createRadialGradient(cx, cy, radius * 0.2, cx, cy, minDim * 0.65);
+          bgGrad.addColorStop(0, 'rgba(255, 255, 255, 0.92)');
+          bgGrad.addColorStop(0.55, 'rgba(246, 241, 232, 0.45)');
+          bgGrad.addColorStop(1, 'rgba(246, 241, 232, 0)');
+          ctx.fillStyle = bgGrad;
+          ctx.fillRect(0, 0, w, h);
+
+          const petals = 14;
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(t * 0.35);
+
+          ctx.beginPath();
+          for (let i = 0; i <= petals * 6; i++) {
+            const angle = (i / (petals * 6)) * Math.PI * 2;
+            const wave =
+              Math.sin(angle * petals + t * 2.4) * (0.14 + peak * 0.24) +
+              Math.cos(angle * 5 - t * 3) * 0.06;
+            const r = radius * (1 + wave);
+            const x = Math.cos(angle) * r;
+            const y = Math.sin(angle) * r * 0.72;
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.closePath();
+
+          const creamGrad = ctx.createRadialGradient(-radius * 0.25, -radius * 0.25, 10, 0, 0, radius * 1.4);
+          creamGrad.addColorStop(0, '#FFFFFF');
+          creamGrad.addColorStop(0.6, '#F7F1E4');
+          creamGrad.addColorStop(1, '#DED4C3');
+          ctx.fillStyle = creamGrad;
+          ctx.shadowColor = 'rgba(70, 52, 34, 0.14)';
+          ctx.shadowBlur = 28;
+          ctx.shadowOffsetY = 18;
+          ctx.fill();
+
+          ctx.shadowColor = 'transparent';
+          ctx.beginPath();
+          ctx.ellipse(0, 4, radius * 0.58, radius * 0.38, 0, 0, Math.PI * 2);
+          const innerGrad = ctx.createLinearGradient(0, -radius * 0.4, 0, radius * 0.4);
+          innerGrad.addColorStop(0, '#E3D9C7');
+          innerGrad.addColorStop(1, '#FFFFFF');
+          ctx.fillStyle = innerGrad;
+          ctx.fill();
+
+          for (let d = 0; d < 18; d++) {
+            const ang = (d / 18) * Math.PI * 2 + 0.25;
+            const dist = radius * (1.18 + ((d % 3) * 0.24) + t * 0.55);
+            const dx = Math.cos(ang) * dist;
+            const dy = Math.sin(ang) * dist * 0.72 - peak * (24 + (d % 4) * 14);
+            const dr = (3.5 + (d % 5) * 2.2) * (0.6 + peak * 0.7);
+            ctx.beginPath();
+            ctx.arc(dx, dy, dr, 0, Math.PI * 2);
+            ctx.fillStyle = d % 2 === 0 ? '#FFFFFF' : '#F3ECE0';
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        function drawProceduralSpiceBurst(ctx, w, h, m) {
+          const cx = w * 0.52;
+          const cy = h * 0.5;
+          const minDim = Math.min(w, h);
+
+          const cloudRadius = minDim * (0.14 + m * 0.36);
+          const mist = ctx.createRadialGradient(cx, cy, 8, cx, cy, cloudRadius * 1.45);
+          mist.addColorStop(0, `rgba(214, 108, 42, ${0.38 * (1 - m * 0.25)})`);
+          mist.addColorStop(0.55, `rgba(235, 168, 86, ${0.24 * (1 - m * 0.3)})`);
+          mist.addColorStop(1, 'rgba(235, 168, 86, 0)');
+          ctx.fillStyle = mist;
+          ctx.fillRect(0, 0, w, h);
+
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(m * 2.4);
+
+          for (let i = 0; i < 64; i++) {
+            const frac = i / 64;
+            const spiralAngle = frac * Math.PI * 6 + m * 2.2;
+            const dist = (0.08 + frac * 0.42) * minDim * (0.45 + m * 0.78);
+            const px = Math.cos(spiralAngle) * dist;
+            const py = Math.sin(spiralAngle) * dist * 0.82;
+            const size = 2.2 + ((i * 7) % 6) * (0.7 + m * 0.6);
+
+            ctx.beginPath();
+            ctx.arc(px, py, size, 0, Math.PI * 2);
+            ctx.fillStyle =
+              i % 3 === 0
+                ? 'rgba(182, 62, 24, 0.72)'
+                : i % 3 === 1
+                ? 'rgba(224, 146, 48, 0.8)'
+                : 'rgba(84, 128, 52, 0.68)';
+            ctx.fill();
+          }
+
+          ctx.beginPath();
+          ctx.arc(0, 0, minDim * (0.09 + Math.sin(m * Math.PI) * 0.05), 0, Math.PI * 2);
+          const diskGrad = ctx.createRadialGradient(-18, -18, 6, 0, 0, minDim * 0.14);
+          diskGrad.addColorStop(0, '#F5B864');
+          diskGrad.addColorStop(0.65, '#D4622A');
+          diskGrad.addColorStop(1, '#8C2D12');
+          ctx.fillStyle = diskGrad;
+          ctx.fill();
+          ctx.restore();
+        }
+
+        function renderChurnCanvas(totalProgress) {
+          const rect = churnCanvas.getBoundingClientRect();
+          const w = rect.width;
+          const h = rect.height;
+          if (!w || !h) return;
+
+          churnCtx.clearRect(0, 0, w, h);
+
+          if (totalProgress <= 1.05) {
+            const splashT = Math.max(0, Math.min(1, totalProgress));
+            if (splashState.useExternalFrames) {
+              const count = ASSET_PATHS.splashFrames.count;
+              const idx = Math.min(count - 1, Math.max(0, Math.round(splashT * (count - 1))));
+              let frame = splashState.frames[idx];
+              if (!frame) {
+                for (let k = idx; k >= 0; k--) {
+                  if (splashState.frames[k]) {
+                    frame = splashState.frames[k];
+                    break;
+                  }
+                }
+              }
+              if (frame) {
+                churnCtx.save();
+                churnCtx.globalAlpha = totalProgress > 0.9 ? 1 - (totalProgress - 0.9) / 0.15 : 1;
+                drawCoverImage(churnCtx, frame, w, h);
+                churnCtx.restore();
+              } else {
+                drawProceduralCreamSplash(churnCtx, w, h, splashT);
+              }
+            } else {
+              churnCtx.save();
+              churnCtx.globalAlpha =
+                totalProgress > 0.9 ? Math.max(0, 1 - (totalProgress - 0.9) / 0.15) : 1;
+              drawProceduralCreamSplash(churnCtx, w, h, splashT);
+              churnCtx.restore();
+            }
+          }
+
+          if (totalProgress > 0.88) {
+            const spiceT = Math.max(0, Math.min(1, (totalProgress - 0.88) / 1.12));
+            churnCtx.save();
+            churnCtx.globalAlpha = Math.min(1, (totalProgress - 0.88) / 0.22);
+            drawProceduralSpiceBurst(churnCtx, w, h, spiceT);
+            churnCtx.restore();
+          }
+        }
+
+        /* ===================================================================
+           6. ADAPTIVE NAV THEME HELPER
+        =================================================================== */
+        const siteNav = document.getElementById('site-nav');
+
+        function applyNavTheme(isDark, bgColor, hasBackdrop) {
+          if (isDark) {
+            document.documentElement.style.setProperty('--nav-ink', '#FCFAF7');
+            document.documentElement.style.setProperty('--nav-ink-muted', 'rgba(252, 250, 247, 0.72)');
+            document.documentElement.style.setProperty('--nav-border', 'rgba(252, 250, 247, 0.34)');
+          } else {
+            document.documentElement.style.setProperty('--nav-ink', '#191316');
+            document.documentElement.style.setProperty('--nav-ink-muted', 'rgba(25, 19, 22, 0.68)');
+            document.documentElement.style.setProperty('--nav-border', 'rgba(25, 19, 22, 0.24)');
+          }
+          if (bgColor) {
+            document.documentElement.style.setProperty('--nav-glass', bgColor + 'CC');
+          }
+          siteNav.classList.toggle('has-backdrop', Boolean(hasBackdrop));
+        }
+
+        /* ===================================================================
+           7. SECTION 6: INTERACTIVE ORDER BUILDER (NO SCRUB)
+        =================================================================== */
+        const builderState = {
+          productId: PRODUCTS[0].id,
+          prepId: BUILDER_CONFIG.preps[0].id,
+          finishId: BUILDER_CONFIG.finishes[0].id
+        };
+
+        const builderCard = document.getElementById('builder-preview-card');
+        const builderForecastName = document.getElementById('builder-forecast-name');
+        const builderTempBadge = document.getElementById('builder-temp-badge');
+        const builderConeVisual = document.getElementById('builder-cone-visual');
+        const builderSummaryCone = document.getElementById('builder-summary-cone');
+        const builderSummaryTopping = document.getElementById('builder-summary-topping');
+        const selectedFlavorLabel = document.getElementById('selected-flavor-label');
+        const builderFlavorPills = document.getElementById('builder-flavor-pills');
+        const builderConePills = document.getElementById('builder-cone-pills');
+        const builderToppingPills = document.getElementById('builder-topping-pills');
+        const builderOrderBtn = document.getElementById('builder-order-btn');
+        const builderOrderStatus = document.getElementById('builder-order-status');
+
+        function renderBuilderOptions() {
+          builderFlavorPills.innerHTML = '';
+          PRODUCTS.forEach((prod) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'choice-pill' + (builderState.productId === prod.id ? ' is-selected' : '');
+            btn.innerHTML = `<span class="swatch-dot" style="background:${prod._palette.bg}"></span><span>${prod.name}</span>`;
+            btn.addEventListener('click', () => {
+              builderState.productId = prod.id;
+              builderOrderStatus.textContent = '';
+              updateBuilderPreview(true);
+              renderBuilderOptions();
+            });
+            builderFlavorPills.appendChild(btn);
+          });
+
+          builderConePills.innerHTML = '';
+          BUILDER_CONFIG.preps.forEach((prep) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'choice-pill' + (builderState.prepId === prep.id ? ' is-selected' : '');
+            btn.textContent = prep.delta > 0 ? `${prep.label} · +$${prep.delta.toFixed(2)}` : prep.label;
+            btn.addEventListener('click', () => {
+              builderState.prepId = prep.id;
+              builderOrderStatus.textContent = '';
+              updateBuilderPreview(true);
+              renderBuilderOptions();
+            });
+            builderConePills.appendChild(btn);
+          });
+
+          builderToppingPills.innerHTML = '';
+          BUILDER_CONFIG.finishes.forEach((fin) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'choice-pill' + (builderState.finishId === fin.id ? ' is-selected' : '');
+            btn.textContent = fin.delta > 0 ? `${fin.label} · +$${fin.delta.toFixed(2)}` : fin.label;
+            btn.addEventListener('click', () => {
+              builderState.finishId = fin.id;
+              builderOrderStatus.textContent = '';
+              updateBuilderPreview(false);
+              renderBuilderOptions();
+            });
+            builderToppingPills.appendChild(btn);
+          });
+        }
+
+        function updateBuilderPreview(animateSwap) {
+          const product = PRODUCTS.find((p) => p.id === builderState.productId) || PRODUCTS[0];
+          const prep = BUILDER_CONFIG.preps.find((c) => c.id === builderState.prepId) || BUILDER_CONFIG.preps[0];
+          const finish =
+            BUILDER_CONFIG.finishes.find((t) => t.id === builderState.finishId) || BUILDER_CONFIG.finishes[0];
+
+          const total = product.basePrice + prep.delta + finish.delta;
+          const pal = product._palette;
+
+          builderCard.style.backgroundColor = pal.bg;
+          builderCard.style.color = pal.ink;
+          builderForecastName.textContent = product.name.toUpperCase();
+          builderTempBadge.textContent = `${product.statValue}${product.statUnit.toUpperCase()}`;
+          selectedFlavorLabel.textContent = product.subtitle.toUpperCase();
+          builderSummaryCone.textContent = prep.label.toUpperCase();
+          builderSummaryTopping.textContent =
+            finish.id === 'none' ? 'NO FINISH' : finish.label.toUpperCase();
+          builderOrderBtn.textContent = `Order · $${total.toFixed(2)}`;
+
+          const swapContent = () => {
+            builderConeVisual.innerHTML = '';
+            const cached = cutoutCache.get(product.id) || null;
+            builderConeVisual.appendChild(createProductSlotElement(product, cached, pal, true));
+          };
+
+          if (animateSwap) {
+            builderConeVisual.classList.add('is-swapping');
+            setTimeout(() => {
+              swapContent();
+              builderConeVisual.classList.remove('is-swapping');
+            }, 150);
+          } else {
+            swapContent();
+          }
+        }
+
+        builderOrderBtn.addEventListener('click', () => {
+          const product = PRODUCTS.find((p) => p.id === builderState.productId);
+          const prep = BUILDER_CONFIG.preps.find((c) => c.id === builderState.prepId);
+          builderOrderStatus.textContent = `Queued: ${product.name} (${prep.label}). Fresh at pass.`;
+        });
+
+        /* ===================================================================
+           8. SECTION 5: HOVER SYNC ON LINEUP & MONO LIST
+        =================================================================== */
+        const scoopSlots = document.querySelectorAll('.scoop-slot');
+        const scoopRows = document.querySelectorAll('.scoop-list-row');
+
+        function highlightScoop(idx) {
+          scoopSlots.forEach((s) => s.classList.toggle('is-highlighted', s.dataset.scoopIdx === String(idx)));
+          scoopRows.forEach((r) => r.classList.toggle('is-highlighted', r.dataset.scoopIdx === String(idx)));
+        }
+
+        scoopSlots.forEach((s) => {
+          s.addEventListener('mouseenter', () => highlightScoop(s.dataset.scoopIdx));
+          s.addEventListener('mouseleave', () => highlightScoop(-1));
+        });
+
+        scoopRows.forEach((r) => {
+          r.addEventListener('mouseenter', () => highlightScoop(r.dataset.scoopIdx));
+          r.addEventListener('mouseleave', () => highlightScoop(-1));
+        });
+
+        /* ===================================================================
+           9. SECTION 7: NEWSLETTER FORM VALIDATION
+        =================================================================== */
+        const newsletterForm = document.getElementById('newsletter-form');
+        const newsletterEmail = document.getElementById('newsletter-email');
+        const newsletterFeedback = document.getElementById('newsletter-feedback');
+
+        newsletterForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const val = newsletterEmail.value.trim();
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) {
+            newsletterFeedback.style.color = '#B42318';
+            newsletterFeedback.textContent = 'Enter a valid email address.';
+            return;
+          }
+          newsletterFeedback.style.color = '#1B6B3A';
+          newsletterFeedback.textContent = `Subscribed ${val} to kitchen drop alerts.`;
+          newsletterEmail.value = '';
+        });
+
+        /* ===================================================================
+           10. PRELOADER + GSAP / SCROLLTRIGGER / LENIS CHOREOGRAPHY
+               (ALL ANIMATION LOGIC & TIMINGS PRESERVED EXACTLY)
+        =================================================================== */
+        const preloader = document.getElementById('preloader');
+        const loaderFill = document.getElementById('loader-fill');
+        const loaderPercent = document.getElementById('loader-percent');
+        const loaderStatus = document.getElementById('loader-status');
+
+        function setLoaderProgress(pct, label) {
+          const clamped = Math.min(100, Math.max(0, Math.round(pct)));
+          loaderPercent.textContent = clamped + '%';
+          loaderFill.style.transform = `scaleX(${clamped / 100})`;
+          if (label) loaderStatus.textContent = label;
+        }
+
+        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        let lenis = null;
+        let showcaseScrollTrigger = null;
+
+        function scrollToTarget(selector) {
+          const el = document.querySelector(selector);
+          if (!el) return;
+          if (lenis) {
+            lenis.scrollTo(el, { duration: 1.1 });
+          } else {
+            el.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+          }
+        }
+
+        document.querySelectorAll('[data-scroll-target]').forEach((el) => {
+          el.addEventListener('click', (e) => {
+            e.preventDefault();
+            scrollToTarget(el.dataset.scrollTarget);
+          });
+        });
+
+        document.querySelectorAll('[data-pick-flavor]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            builderState.productId = btn.dataset.pickFlavor;
+            renderBuilderOptions();
+            updateBuilderPreview(true);
+            scrollToTarget('#builder');
+          });
+        });
+
+        function updateShowcaseUI(activeIdx, interpolatedStat) {
+          const prod = PRODUCTS[activeIdx];
+          document.getElementById('showcase-step-label').textContent = `STEP 0${activeIdx + 1} / 0${PRODUCTS.length}`;
+          document.getElementById('stat-badge-label').textContent = prod.statLabel;
+          document.getElementById('temp-readout').textContent = `${Math.round(interpolatedStat)}${prod.statUnit}`;
+          document.getElementById('spec-texture').textContent = `TEXTURE · ${prod.texture}`;
+          document.getElementById('spec-pair').textContent = `PAIRS · ${prod.pairsWith}`;
+
+          indexBtns.forEach((btn, i) => btn.classList.toggle('is-active', i === activeIdx));
+          pipEls.forEach((pip, i) => pip.classList.toggle('is-active', i === activeIdx));
+          showcaseCopies.forEach((copy, i) => copy.classList.toggle('is-active', i === activeIdx));
+        }
+
+        function initAnimations() {
+          if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') return;
+          gsap.registerPlugin(ScrollTrigger);
+          ScrollTrigger.config({ ignoreMobileResize: true });
+
+          const showcaseEl = document.getElementById('showcase');
+          const firstPal = PRODUCTS[0]._palette;
+          showcaseEl.style.backgroundColor = firstPal.bg;
+          showcaseEl.style.color = firstPal.ink;
+          showcaseGhosts.forEach((g, i) => {
+            g.style.color = PRODUCTS[i]._palette.ghost;
+          });
+
+          if (prefersReducedMotion) {
+            const showStaticProduct = (idx) => {
+              const prod = PRODUCTS[idx];
+              const pal = prod._palette;
+              showcaseEl.style.backgroundColor = pal.bg;
+              showcaseEl.style.color = pal.ink;
+              applyNavTheme(pal.isDark, pal.bg, true);
+              updateShowcaseUI(idx, prod.statValue);
+              showcaseCopies.forEach((c, i) => {
+                c.style.display = i === idx ? 'flex' : 'none';
+                c.style.position = 'relative';
+                c.style.opacity = '1';
+              });
+              showcaseCones.forEach((c, i) => {
+                c.style.opacity = i === idx ? '1' : '0';
+              });
+              showcaseGhosts.forEach((g, i) => {
+                g.style.opacity = i === idx ? '1' : '0';
+              });
+              showcaseIngredientGroups.forEach((g, i) => {
+                g.group.style.opacity = i === idx ? '1' : '0';
+              });
+            };
+            showStaticProduct(0);
+            indexBtns.forEach((btn) => {
+              btn.addEventListener('click', () => showStaticProduct(Number(btn.dataset.flavorIndex)));
+            });
+            resizeChurnCanvas();
+            renderChurnCanvas(0.55);
+            return;
+          }
+
+          // Connect Lenis Smooth Scroll to GSAP ScrollTrigger
+          if (typeof Lenis !== 'undefined') {
+            lenis = new Lenis({
+              duration: 1.15,
+              easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+              smoothWheel: true
+            });
+            lenis.on('scroll', ScrollTrigger.update);
+            gsap.ticker.add((time) => {
+              lenis.raf(time * 1000);
+            });
+            gsap.ticker.lagSmoothing(0);
+          }
+
+          // Adaptive Nav backdrop toggle on scroll
+          ScrollTrigger.create({
+            trigger: '#hero',
+            start: 'top top',
+            end: 'bottom top',
+            onLeave: () => siteNav.classList.add('has-backdrop'),
+            onEnterBack: () => siteNav.classList.remove('has-backdrop')
+          });
+
+          // -----------------------------------------------------------------
+          // SECTION 1: HERO (Pinned 150% Scroll + Idle Subtle Float)
+          // -----------------------------------------------------------------
+          heroCones.forEach((c, i) => {
+            gsap.to(c.bob, {
+              y: i % 2 === 0 ? -9 : 9,
+              duration: 2.2 + i * 0.18,
+              repeat: -1,
+              yoyo: true,
+              ease: 'sine.inOut'
+            });
+          });
+
+          const heroLineSpans = gsap.utils.toArray('#hero-title .line-mask > span');
+          gsap.set(heroLineSpans, { yPercent: 110, opacity: 0 });
+          gsap.set('#hero-sub', { y: 24, opacity: 0 });
+          gsap.set('#site-nav', { opacity: 0.92 });
+
+          const heroTl = gsap.timeline({
+            scrollTrigger: {
+              trigger: '#hero',
+              start: 'top top',
+              end: '+=150%',
+              pin: true,
+              scrub: 0.85,
+              anticipatePin: 1,
+              onEnter: () => applyNavTheme(false, '#F4E6D8', false),
+              onEnterBack: () => applyNavTheme(false, '#F4E6D8', false)
+            }
+          });
+
+          heroCones.forEach((c, i) => {
+            const mid = (PRODUCTS.length - 1) / 2;
+            const spread = (i - mid) * 26;
+            const rot = (i - mid) * 4.5;
+            heroTl.to(
+              c.item,
+              {
+                x: spread,
+                y: Math.abs(i - mid) * -12,
+                rotation: rot,
+                scale: 1.12,
+                ease: 'none'
+              },
+              0
+            );
+          });
+
+          heroTl
+            .to(heroLineSpans, { yPercent: 0, opacity: 1, stagger: 0.12, ease: 'power2.out' }, 0.08)
+            .to('#hero-sub', { y: 0, opacity: 1, ease: 'power2.out' }, 0.25)
+            .to('#site-nav', { opacity: 1, ease: 'none' }, 0.1)
+            .to('#hero-scroll-hint', { opacity: 0, y: 12, ease: 'none' }, 0.55);
+
+          // -----------------------------------------------------------------
+          // SECTION 2: "SIX PLATES. ONE KITCHEN." (Pinned Intro)
+          // -----------------------------------------------------------------
+          const introTl = gsap.timeline({
+            scrollTrigger: {
+              trigger: '#intro',
+              start: 'top top',
+              end: '+=130%',
+              pin: true,
+              scrub: 0.9,
+              anticipatePin: 1,
+              onEnter: () => applyNavTheme(false, '#F7F1E8', true),
+              onEnterBack: () => applyNavTheme(false, '#F7F1E8', true)
+            }
+          });
+
+          introTl
+            .fromTo('#intro', { backgroundColor: '#F4E6D8' }, { backgroundColor: '#F7F1E8', duration: 0.5 }, 0)
+            .fromTo('#intro-center', { scale: 0.82, opacity: 0.25, y: 40 }, { scale: 1, opacity: 1, y: 0, duration: 0.65 }, 0)
+            .fromTo('#intro-ghost-top', { xPercent: 16 }, { xPercent: -34, duration: 1, ease: 'none' }, 0)
+            .fromTo('#intro-ghost-bottom', { xPercent: -34 }, { xPercent: 18, duration: 1, ease: 'none' }, 0);
+
+          // -----------------------------------------------------------------
+          // SECTION 3: COLLECTION SHOWCASE (DYNAMIC PRODUCTS.LENGTH SEGMENTS)
+          // -----------------------------------------------------------------
+          const count = PRODUCTS.length;
+          const statProxy = { value: PRODUCTS[0].statValue };
+
+          PRODUCTS.forEach((prod, i) => {
+            const words = showcaseCopies[i].querySelectorAll('.word');
+            const pills = showcaseCopies[i].querySelectorAll('.flavor-pill');
+            const buildBtn = showcaseCopies[i].querySelector('.flavor-build-btn');
+            const stepTag = showcaseCopies[i].querySelector('.flavor-step-tag');
+
+            if (i === 0) {
+              gsap.set(showcaseCones[i], { y: 0, opacity: 1, rotation: 0, scale: 1 });
+              gsap.set(showcaseGhosts[i], { xPercent: 0, opacity: 1 });
+              gsap.set(words, { yPercent: 0, opacity: 1 });
+              gsap.set(pills, { y: 0, opacity: 1 });
+              gsap.set([buildBtn, stepTag], { opacity: 1, y: 0 });
+              gsap.set(showcaseIngredientGroups[i].group, { opacity: 1 });
+            } else {
+              gsap.set(showcaseCones[i], { y: 340, opacity: 0, rotation: 16, scale: 0.78 });
+              gsap.set(showcaseGhosts[i], { xPercent: 65, opacity: 0 });
+              gsap.set(words, { yPercent: 110, opacity: 0 });
+              gsap.set(pills, { y: 18, opacity: 0 });
+              gsap.set([buildBtn, stepTag], { opacity: 0, y: 18 });
+              gsap.set(showcaseIngredientGroups[i].group, { opacity: 0 });
+            }
+          });
+
+          gsap.set(showcaseRibbon, { clipPath: 'inset(0 0 100% 0)', y: -24, opacity: 0.9 });
+
+          const mm = gsap.matchMedia();
+
+          mm.add(
+            {
+              isDesktop: '(min-width: 900px)',
+              isMobile: '(max-width: 899px)'
+            },
+            (context) => {
+              const { isDesktop } = context.conditions;
+              const desktopPinPct = count * 100;
+              const mobilePinPct = count * 80;
+
+              const masterTl = gsap.timeline({
+                defaults: { ease: 'none' },
+                scrollTrigger: {
+                  trigger: '#showcase',
+                  start: 'top top',
+                  end: isDesktop ? `+=${desktopPinPct}%` : `+=${mobilePinPct}%`,
+                  pin: true,
+                  scrub: 0.9,
+                  anticipatePin: 1,
+                  onUpdate: (self) => {
+                    const p = self.progress;
+                    const idx = Math.min(count - 1, Math.floor(p * (count - 0.001)));
+                    const activeProd = PRODUCTS[idx];
+                    applyNavTheme(activeProd._palette.isDark, activeProd._palette.bg, true);
+                    updateShowcaseUI(idx, statProxy.value);
+                  },
+                  onEnter: () => applyNavTheme(PRODUCTS[0]._palette.isDark, PRODUCTS[0]._palette.bg, true),
+                  onEnterBack: () => {
+                    const last = PRODUCTS[count - 1];
+                    applyNavTheme(last._palette.isDark, last._palette.bg, true);
+                  }
+                }
+              });
+
+              showcaseScrollTrigger = masterTl.scrollTrigger;
+
+              masterTl.to('#temp-ring-svg', { rotation: count * 120, duration: count, ease: 'none' }, 0);
+
+              PRODUCTS.forEach((prod, i) => {
+                const startT = i;
+                const ing = showcaseIngredientGroups[i];
+                const curShadow = showcaseCones[i].querySelector('.product-contact-shadow');
+
+                // Contact shadow breathes subtly with scroll depth
+                if (curShadow) {
+                  masterTl.fromTo(
+                    curShadow,
+                    { scaleX: 0.78, opacity: 0.55 },
+                    { scaleX: 1.06, opacity: 1, duration: 0.45, ease: 'power2.out' },
+                    startT
+                  );
+                }
+
+                // 3-depth parallax travel for supporting ingredients
+                ing.items.forEach((item) => {
+                  const speedMult =
+                    item.depth === 'depth-far' ? 0.6 : item.depth === 'depth-near' ? 1.5 : 1.0;
+                  const yTravel = (isDesktop ? 130 : 70) * speedMult;
+                  masterTl.fromTo(
+                    item.el,
+                    { y: yTravel * 0.55, rotation: item.rot - 22 },
+                    { y: -yTravel * 0.55, rotation: item.rot + 24, duration: 1 },
+                    startT
+                  );
+                });
+
+                // Ribbon spiral wrap animation (kept intact, hidden when USE_RIBBON === false)
+                if (USE_RIBBON) {
+                  masterTl
+                    .fromTo(
+                      showcaseRibbon,
+                      { clipPath: 'inset(0 0 100% 0)', y: -22, rotation: -6 },
+                      { clipPath: 'inset(0 0 0% 0)', y: 0, rotation: 0, duration: 0.42, ease: 'power2.out' },
+                      startT + 0.08
+                    )
+                    .to(
+                      showcaseRibbon,
+                      { clipPath: 'inset(100% 0 0% 0)', y: 24, duration: 0.25, ease: 'power1.in' },
+                      startT + 0.72
+                    );
+                }
+
+                // Transition to next product
+                if (i < count - 1) {
+                  const nextProd = PRODUCTS[i + 1];
+                  const nextPal = nextProd._palette;
+                  const transStart = startT + 0.62;
+                  const transDur = 0.42;
+
+                  masterTl.to(
+                    showcaseEl,
+                    { backgroundColor: nextPal.bg, color: nextPal.ink, duration: transDur, ease: 'power1.inOut' },
+                    transStart
+                  );
+
+                  masterTl.to(
+                    statProxy,
+                    { value: nextProd.statValue, duration: transDur, ease: 'power1.inOut' },
+                    transStart
+                  );
+
+                  masterTl.to(
+                    showcaseCones[i],
+                    { y: 320, opacity: 0, rotation: -22, scale: 0.76, duration: transDur, ease: 'power2.in' },
+                    transStart
+                  );
+
+                  masterTl.fromTo(
+                    showcaseCones[i + 1],
+                    { y: 340, opacity: 0, rotation: 16, scale: 0.78 },
+                    { y: 0, opacity: 1, rotation: 0, scale: 1, duration: transDur + 0.06, ease: 'power2.out' },
+                    transStart + 0.06
+                  );
+
+                  masterTl.to(
+                    showcaseGhosts[i],
+                    { xPercent: -75, opacity: 0, duration: transDur, ease: 'power1.in' },
+                    transStart
+                  );
+                  masterTl.fromTo(
+                    showcaseGhosts[i + 1],
+                    { xPercent: 75, opacity: 0 },
+                    { xPercent: 0, opacity: 1, duration: transDur + 0.08, ease: 'power2.out' },
+                    transStart + 0.04
+                  );
+
+                  masterTl.to(ing.group, { opacity: 0, duration: 0.25 }, transStart);
+                  masterTl.to(showcaseIngredientGroups[i + 1].group, { opacity: 1, duration: 0.28 }, transStart + 0.14);
+
+                  const curWords = showcaseCopies[i].querySelectorAll('.word');
+                  const curPills = showcaseCopies[i].querySelectorAll('.flavor-pill');
+                  const curBtn = showcaseCopies[i].querySelector('.flavor-build-btn');
+                  const curTag = showcaseCopies[i].querySelector('.flavor-step-tag');
+
+                  masterTl.to(
+                    [curWords, curPills, curBtn, curTag],
+                    { y: -20, opacity: 0, duration: 0.2, stagger: 0.01 },
+                    transStart
+                  );
+
+                  const nextWords = showcaseCopies[i + 1].querySelectorAll('.word');
+                  const nextPills = showcaseCopies[i + 1].querySelectorAll('.flavor-pill');
+                  const nextBtn = showcaseCopies[i + 1].querySelector('.flavor-build-btn');
+                  const nextTag = showcaseCopies[i + 1].querySelector('.flavor-step-tag');
+
+                  masterTl.fromTo(
+                    nextTag,
+                    { y: 16, opacity: 0 },
+                    { y: 0, opacity: 1, duration: 0.22 },
+                    transStart + 0.16
+                  );
+                  masterTl.fromTo(
+                    nextWords,
+                    { yPercent: 110, opacity: 0 },
+                    { yPercent: 0, opacity: 1, duration: 0.26, stagger: 0.014, ease: 'power2.out' },
+                    transStart + 0.18
+                  );
+                  masterTl.fromTo(
+                    nextPills,
+                    { y: 16, opacity: 0 },
+                    { y: 0, opacity: 1, duration: 0.22, stagger: 0.03 },
+                    transStart + 0.28
+                  );
+                  masterTl.fromTo(
+                    nextBtn,
+                    { y: 16, opacity: 0 },
+                    { y: 0, opacity: 1, duration: 0.22 },
+                    transStart + 0.34
+                  );
+                }
+              });
+
+              return () => {
+                showcaseScrollTrigger = null;
+              };
+            }
+          );
+
+          indexBtns.forEach((btn) => {
+            btn.addEventListener('click', () => {
+              if (!showcaseScrollTrigger) return;
+              const idx = Number(btn.dataset.flavorIndex);
+              const targetProgress = idx === 0 ? 0.02 : (idx + 0.24) / count;
+              const targetY =
+                showcaseScrollTrigger.start +
+                (showcaseScrollTrigger.end - showcaseScrollTrigger.start) * targetProgress;
+              if (lenis) {
+                lenis.scrollTo(targetY, { duration: 1.0 });
+              } else {
+                window.scrollTo({ top: targetY, behavior: 'smooth' });
+              }
+            });
+          });
+
+          if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+            const centerStage = document.getElementById('showcase-center');
+            const rotXTo = gsap.quickTo(coneTiltWrapper, 'rotationX', { duration: 0.4, ease: 'power3.out' });
+            const rotYTo = gsap.quickTo(coneTiltWrapper, 'rotationY', { duration: 0.4, ease: 'power3.out' });
+
+            centerStage.addEventListener('mousemove', (e) => {
+              const r = centerStage.getBoundingClientRect();
+              const nx = (e.clientX - r.left) / r.width - 0.5;
+              const ny = (e.clientY - r.top) / r.height - 0.5;
+              rotYTo(nx * 16);
+              rotXTo(-ny * 12);
+            });
+
+            centerStage.addEventListener('mouseleave', () => {
+              rotYTo(0);
+              rotXTo(0);
+            });
+          }
+
+          // -----------------------------------------------------------------
+          // SECTION 4: THE KITCHEN LAB (CANVAS IMAGE SEQUENCE)
+          // -----------------------------------------------------------------
+          resizeChurnCanvas();
+          window.addEventListener('resize', resizeChurnCanvas);
+
+          const stageItems = document.querySelectorAll('.churn-stage-item');
+          const churnTl = gsap.timeline({
+            scrollTrigger: {
+              trigger: '#churnhouse',
+              start: 'top top',
+              end: '+=240%',
+              pin: true,
+              scrub: 0.75,
+              anticipatePin: 1,
+              onEnter: () => applyNavTheme(false, '#F6F2EB', true),
+              onEnterBack: () => applyNavTheme(false, '#F3E3D3', true),
+              onUpdate: (self) => {
+                const p = self.progress;
+                splashState.progress = p * 2;
+                renderChurnCanvas(splashState.progress);
+
+                const beatIdx = Math.min(3, Math.floor(p * 3.99));
+                stageItems.forEach((it, idx) => it.classList.toggle('is-active', idx === beatIdx));
+              }
+            }
+          });
+
+          churnTl
+            .to('#churnhouse', { backgroundColor: '#FFFFFF', duration: 0.45 }, 0)
+            .fromTo('#churn-beat-splash', { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.35 }, 0.12)
+            .to('#churn-beat-splash', { opacity: 0, y: -30, duration: 0.25 }, 0.48)
+            .to('#churnhouse', { backgroundColor: '#F3E3D3', duration: 0.38 }, 0.52)
+            .fromTo('#churn-beat-matcha', { opacity: 0, y: 35 }, { opacity: 1, y: 0, duration: 0.35 }, 0.58);
+
+          // -----------------------------------------------------------------
+          // SECTION 5: LINEUP DROP ROW (PURPLE DROP + SQUASH LANDING)
+          // -----------------------------------------------------------------
+          const scoopsTl = gsap.timeline({
+            scrollTrigger: {
+              trigger: '#scoops',
+              start: 'top 75%',
+              end: 'center center',
+              scrub: 0.85,
+              onEnter: () => applyNavTheme(true, '#4B2A8F', true),
+              onEnterBack: () => applyNavTheme(true, '#4B2A8F', true)
+            }
+          });
+
+          scoopSlots.forEach((slot, i) => {
+            const visual = slot.querySelector('.scoop-visual');
+            const shadow = slot.querySelector('.scoop-shadow');
+            const delay = i * 0.08;
+
+            scoopsTl
+              .fromTo(
+                visual,
+                { y: -240, opacity: 0, scaleX: 0.92, scaleY: 1.08 },
+                { y: 0, opacity: 1, scaleX: 1.13, scaleY: 0.87, duration: 0.45, ease: 'power2.in' },
+                delay
+              )
+              .to(visual, { scaleX: 1, scaleY: 1, duration: 0.22, ease: 'power2.out' }, delay + 0.45)
+              .fromTo(shadow, { scale: 0.2, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.35 }, delay + 0.2);
+          });
+
+          ScrollTrigger.create({
+            trigger: '#builder',
+            start: 'top 65%',
+            end: 'bottom 40%',
+            onEnter: () => applyNavTheme(false, '#F7F1E8', true),
+            onEnterBack: () => applyNavTheme(false, '#F7F1E8', true)
+          });
+
+          // -----------------------------------------------------------------
+          // SECTION 7: FOOTER WORDMARK SLIDES TOGETHER
+          // -----------------------------------------------------------------
+          gsap.fromTo(
+            '#footer-word-left',
+            { xPercent: -35, opacity: 0.35 },
+            {
+              xPercent: 0,
+              opacity: 1,
+              ease: 'power2.out',
+              scrollTrigger: {
+                trigger: '#footer',
+                start: 'top 90%',
+                end: 'top 35%',
+                scrub: 0.8,
+                onEnter: () => applyNavTheme(false, '#F4E6D8', true),
+                onEnterBack: () => applyNavTheme(false, '#F4E6D8', true)
+              }
+            }
+          );
+
+          gsap.fromTo(
+            '#footer-word-right',
+            { xPercent: 35, opacity: 0.35 },
+            {
+              xPercent: 0,
+              opacity: 1,
+              ease: 'power2.out',
+              scrollTrigger: {
+                trigger: '#footer',
+                start: 'top 90%',
+                end: 'top 35%',
+                scrub: 0.8
+              }
+            }
+          );
+        }
+
+        /* ===================================================================
+           11. BOOTSTRAP: PRELOAD PRODUCT 1 + PALETTES, THEN LAZY-LOAD REST
+        =================================================================== */
+        async function boot() {
+          setLoaderProgress(12, 'SAMPLING PALETTES');
+
+          // Fast initial palette derivation from transparent PNG cutouts so timeline colors are locked
+          let prevPal = null;
+          await Promise.all(
+            PRODUCTS.map(async (prod) => {
+              try {
+                const img = await loadImgElement(prod.cutoutSrc);
+                prod._palette = derivePalette(img, prevPal, prod.palette);
+                prevPal = prod._palette;
+              } catch (_) {
+                // Keep default palette
+              }
+            })
+          );
+
+          // Re-enforce adjacent background uniqueness in order
+          for (let i = 1; i < PRODUCTS.length; i++) {
+            const prev = PRODUCTS[i - 1]._palette;
+            const cur = PRODUCTS[i]._palette;
+            if (prev && cur && prev._hsl && cur._hsl) {
+              const hDist = Math.min(Math.abs(cur._hsl[0] - prev._hsl[0]), 360 - Math.abs(cur._hsl[0] - prev._hsl[0]));
+              const lDist = Math.abs(cur._hsl[2] - prev._hsl[2]);
+              if (hDist < 28 && lDist < 0.16 && (!PRODUCTS[i].palette.bg || PRODUCTS[i].palette.bg === 'auto')) {
+                const shiftedH = (cur._hsl[0] + 55) % 360;
+                const shiftedL = prev._hsl[2] > 0.5 ? 0.24 : 0.8;
+                const rgb = hslToRgb(shiftedH, 0.4, shiftedL);
+                cur.bg = rgbToHex(rgb[0], rgb[1], rgb[2]);
+                cur.isDark = relLuminance(rgb[0], rgb[1], rgb[2]) < 0.34;
+                cur.ink = cur.isDark ? '#FCFAF7' : '#191316';
+                cur.ghost = rgbToHex(...hslToRgb(shiftedH, 0.32, cur.isDark ? shiftedL + 0.14 : shiftedL + 0.12));
+                cur._hsl = [shiftedH, 0.4, shiftedL];
+              }
+            }
+          }
+
+          setLoaderProgress(32, 'REMOVING BACKGROUND · PRODUCT 01');
+
+          // Preload Product 1 cutout + Product 1 ingredients before removing loader
+          try {
+            const firstRes = await resolveProductMedia(PRODUCTS[0], (pct) => {
+              setLoaderProgress(32 + pct * 0.58, `REMOVING BACKGROUND · ${pct}%`);
+            });
+            PRODUCTS[0]._palette = derivePalette(firstRes.canvas, null, PRODUCTS[0].palette);
+            updateAllSlotsForProduct(PRODUCTS[0], firstRes, PRODUCTS[0]._palette);
+          } catch (_) {
+            // Fallback already handled inside resolveProductMedia
+          }
+
+          loadOptionalIngredients(0);
+
+          // Probe splash sequence frame 0001; lazy load rest if present
+          const cfg = ASSET_PATHS.splashFrames;
+          const firstSplashUrl = `${cfg.basePath}${padFrame(1, cfg.pad)}${cfg.ext}`;
+          if (await checkImageExists(firstSplashUrl)) {
+            splashState.useExternalFrames = true;
+            for (let i = 1; i <= cfg.count; i++) {
+              const img = new Image();
+              img.decoding = 'async';
+              img.src = `${cfg.basePath}${padFrame(i, cfg.pad)}${cfg.ext}`;
+              img.onload = () => {
+                splashState.frames[i - 1] = img;
+              };
+            }
+          }
+
+          renderBuilderOptions();
+          updateBuilderPreview(false);
+          updateShowcaseUI(0, PRODUCTS[0].statValue);
+
+          setLoaderProgress(100, 'READY');
+          setTimeout(() => {
+            preloader.classList.add('is-done');
+            initAnimations();
+            if (document.fonts && document.fonts.ready) {
+              document.fonts.ready.then(() => {
+                if (window.ScrollTrigger) ScrollTrigger.refresh();
+              });
+            }
+          }, 160);
+
+          // Lazy-load cutouts & optional ingredients for Products 2..N in background
+          for (let i = 1; i < PRODUCTS.length; i++) {
+            loadOptionalIngredients(i);
+            resolveProductMedia(PRODUCTS[i]).then((res) => {
+              updateAllSlotsForProduct(PRODUCTS[i], res, PRODUCTS[i]._palette);
+              if (builderState.productId === PRODUCTS[i].id) {
+                updateBuilderPreview(false);
+              }
+              if (window.ScrollTrigger) ScrollTrigger.refresh();
+            });
+          }
+        }
+
+        window.addEventListener('load', boot);
+      })();
+    </script>
+  </body>
+</html>

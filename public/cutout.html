@@ -1,0 +1,1301 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cutout Studio — Product Background Removal & Grading</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #f5f3ee;
+        --surface: #ffffff;
+        --surface-muted: #ece8df;
+        --ink: #161518;
+        --ink-muted: rgba(22, 21, 24, 0.62);
+        --border: rgba(22, 21, 24, 0.12);
+        --accent: #2d3ae8;
+        --accent-ink: #ffffff;
+        --danger: #b42318;
+        --ok: #1b6b3a;
+        --font-display: 'Anton', sans-serif;
+        --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+        --font-mono: 'JetBrains Mono', monospace;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family: var(--font-body);
+        background: var(--bg);
+        color: var(--ink);
+        line-height: 1.5;
+        min-height: 100vh;
+      }
+
+      button,
+      input {
+        font: inherit;
+        color: inherit;
+      }
+
+      button {
+        cursor: pointer;
+        border: none;
+        background: none;
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      .mono {
+        font-family: var(--font-mono);
+        font-size: 0.74rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* Header */
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 2rem;
+        padding: 1rem clamp(1rem, 3vw, 2.5rem);
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+        position: sticky;
+        top: 0;
+        z-index: 40;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+        font-family: var(--font-display);
+        font-size: 1.4rem;
+        letter-spacing: 0.04em;
+        white-space: nowrap;
+      }
+
+      .topbar-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.45rem;
+        padding: 0.58rem 1.05rem;
+        border-radius: 8px;
+        font-size: 0.84rem;
+        font-weight: 600;
+        min-height: 40px;
+        white-space: nowrap;
+        transition: transform 0.15s ease, background-color 0.18s ease, border-color 0.18s ease;
+      }
+
+      .btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      .btn-primary {
+        background: var(--ink);
+        color: #ffffff;
+      }
+
+      .btn-primary:hover:not(:disabled) {
+        background: var(--accent);
+        transform: translateY(-1px);
+      }
+
+      .btn-secondary {
+        background: var(--surface);
+        border: 1px solid var(--border);
+      }
+
+      .btn-secondary:hover:not(:disabled) {
+        border-color: var(--ink);
+      }
+
+      /* Main Layout */
+      .workspace {
+        max-width: 1440px;
+        margin: 0 auto;
+        padding: 1.5rem clamp(1rem, 3vw, 2.5rem) 4rem;
+        display: grid;
+        grid-template-columns: 320px 1fr;
+        gap: 1.5rem;
+        align-items: start;
+      }
+
+      /* Controls Sidebar */
+      .controls-panel {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 1.25rem;
+        position: sticky;
+        top: 84px;
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+      }
+
+      .panel-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.85rem;
+        padding-bottom: 1.1rem;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .panel-group:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+      }
+
+      .panel-title {
+        color: var(--ink-muted);
+        font-weight: 600;
+      }
+
+      .slider-row {
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+      }
+
+      .slider-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.83rem;
+        font-weight: 500;
+      }
+
+      .slider-val {
+        font-family: var(--font-mono);
+        font-size: 0.76rem;
+        font-variant-numeric: tabular-nums;
+        color: var(--ink-muted);
+      }
+
+      input[type='range'] {
+        width: 100%;
+        accent-color: var(--ink);
+        height: 4px;
+        cursor: pointer;
+      }
+
+      .toggle-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        font-size: 0.84rem;
+        font-weight: 500;
+        cursor: pointer;
+      }
+
+      .toggle-row input[type='checkbox'] {
+        width: 18px;
+        height: 18px;
+        accent-color: var(--ink);
+        cursor: pointer;
+        flex-shrink: 0;
+      }
+
+      /* Dropzone & Gallery */
+      .content-col {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+        min-width: 0;
+      }
+
+      .dropzone {
+        background: var(--surface);
+        border: 1.5px dashed rgba(22, 21, 24, 0.28);
+        border-radius: 14px;
+        padding: 2rem 1.5rem;
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.75rem;
+        transition: border-color 0.18s ease, background-color 0.18s ease;
+      }
+
+      .dropzone.is-dragover {
+        border-color: var(--accent);
+        background: rgba(45, 58, 232, 0.04);
+      }
+
+      .dropzone-title {
+        font-size: 1.05rem;
+        font-weight: 600;
+      }
+
+      .dropzone-sub {
+        font-size: 0.85rem;
+        color: var(--ink-muted);
+        max-width: 54ch;
+      }
+
+      .dropzone-actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.65rem;
+        margin-top: 0.25rem;
+      }
+
+      .batch-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 1rem;
+        padding: 0.75rem 1rem;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+      }
+
+      .cards-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+        gap: 1.25rem;
+      }
+
+      .item-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 1rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.85rem;
+      }
+
+      .item-head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 0.75rem;
+      }
+
+      .item-name {
+        font-weight: 600;
+        font-size: 0.92rem;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .item-dims {
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        color: var(--ink-muted);
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+
+      .preview-pair {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.65rem;
+      }
+
+      .preview-pane {
+        position: relative;
+        aspect-ratio: 1 / 1;
+        border-radius: 10px;
+        overflow: hidden;
+        border: 1px solid var(--border);
+        background-color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .preview-pane.checker {
+        background-color: #ffffff;
+        background-image:
+          linear-gradient(45deg, #e5e5e5 25%, transparent 25%),
+          linear-gradient(-45deg, #e5e5e5 25%, transparent 25%),
+          linear-gradient(45deg, transparent 75%, #e5e5e5 75%),
+          linear-gradient(-45deg, transparent 75%, #e5e5e5 75%);
+        background-size: 16px 16px;
+        background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+      }
+
+      .preview-pane img,
+      .preview-pane canvas {
+        max-width: 100%;
+        max-height: 100%;
+        width: auto;
+        height: auto;
+        object-fit: contain;
+        display: block;
+      }
+
+      .pane-tag {
+        position: absolute;
+        top: 6px;
+        left: 6px;
+        padding: 2px 6px;
+        border-radius: 4px;
+        background: rgba(22, 21, 24, 0.76);
+        color: #ffffff;
+        font-family: var(--font-mono);
+        font-size: 0.64rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .progress-wrap {
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+      }
+
+      .progress-meta {
+        display: flex;
+        justify-content: space-between;
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        color: var(--ink-muted);
+      }
+
+      .progress-meta.is-error {
+        color: var(--danger);
+      }
+
+      .progress-meta.is-done {
+        color: var(--ok);
+      }
+
+      .progress-track {
+        height: 4px;
+        background: var(--surface-muted);
+        border-radius: 99px;
+        overflow: hidden;
+      }
+
+      .progress-bar {
+        height: 100%;
+        width: 0%;
+        background: var(--accent);
+        transition: width 0.2s ease;
+      }
+
+      .item-actions {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+      }
+
+      .dl-group {
+        display: flex;
+        gap: 0.5rem;
+      }
+
+      .btn-sm {
+        padding: 0.42rem 0.78rem;
+        min-height: 34px;
+        font-size: 0.78rem;
+        border-radius: 6px;
+      }
+
+      .empty-state {
+        padding: 3rem 1.5rem;
+        text-align: center;
+        color: var(--ink-muted);
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        font-size: 0.92rem;
+      }
+
+      @media (max-width: 960px) {
+        .workspace {
+          grid-template-columns: 1fr;
+        }
+        .controls-panel {
+          position: static;
+        }
+        .cards-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span>CUTOUT STUDIO</span>
+        <span class="mono" style="color: var(--ink-muted)">BATCH PREP</span>
+      </div>
+      <div class="topbar-actions">
+        <a href="/index.html" class="btn btn-secondary">Back to Showcase</a>
+        <button type="button" id="download-zip-btn" class="btn btn-primary" disabled>
+          Download ZIP (PNG + WebP)
+        </button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <aside class="controls-panel" aria-label="Refinement and grading controls">
+        <div class="panel-group">
+          <div class="mono panel-title">EDGE REFINEMENT</div>
+
+          <div class="slider-row">
+            <div class="slider-head">
+              <label for="ctrl-erode">Erode</label>
+              <span class="slider-val" id="val-erode">1 px</span>
+            </div>
+            <input type="range" id="ctrl-erode" min="0" max="3" step="0.5" value="1" />
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-head">
+              <label for="ctrl-feather">Feather</label>
+              <span class="slider-val" id="val-feather">1 px</span>
+            </div>
+            <input type="range" id="ctrl-feather" min="0" max="3" step="0.5" value="1" />
+          </div>
+
+          <label class="toggle-row">
+            <span>Defringe light halos</span>
+            <input type="checkbox" id="ctrl-defringe" checked />
+          </label>
+        </div>
+
+        <div class="panel-group">
+          <div class="mono panel-title">STUDIO GRADING</div>
+
+          <div class="slider-row">
+            <div class="slider-head">
+              <label for="ctrl-exposure">Exposure</label>
+              <span class="slider-val" id="val-exposure">0%</span>
+            </div>
+            <input type="range" id="ctrl-exposure" min="-25" max="25" step="1" value="0" />
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-head">
+              <label for="ctrl-contrast">Contrast</label>
+              <span class="slider-val" id="val-contrast">+6%</span>
+            </div>
+            <input type="range" id="ctrl-contrast" min="-15" max="30" step="1" value="6" />
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-head">
+              <label for="ctrl-saturation">Saturation</label>
+              <span class="slider-val" id="val-saturation">+4%</span>
+            </div>
+            <input type="range" id="ctrl-saturation" min="-20" max="30" step="1" value="4" />
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-head">
+              <label for="ctrl-sharpen">Unsharp Mask</label>
+              <span class="slider-val" id="val-sharpen">18%</span>
+            </div>
+            <input type="range" id="ctrl-sharpen" min="0" max="60" step="2" value="18" />
+          </div>
+
+          <label class="toggle-row">
+            <span>Match exposure across all images</span>
+            <input type="checkbox" id="ctrl-match-exposure" checked />
+          </label>
+        </div>
+
+        <div class="panel-group">
+          <div class="mono panel-title">FRAMING</div>
+          <p style="font-size: 0.82rem; color: var(--ink-muted)">
+            Auto-trims transparent padding and adds an even 4% margin. Preserves original resolution
+            up to 3000px longest side.
+          </p>
+          <button type="button" id="reset-controls-btn" class="btn btn-secondary btn-sm">
+            Reset defaults
+          </button>
+        </div>
+      </aside>
+
+      <section class="content-col">
+        <div class="dropzone" id="dropzone">
+          <p class="dropzone-title">Drop product JPEG or PNG photos here</p>
+          <p class="dropzone-sub">
+            Background removal runs locally in your browser with @imgly/background-removal. Outputs
+            are named <code>product-1</code>, <code>product-2</code> in upload order.
+          </p>
+          <div class="dropzone-actions">
+            <label class="btn btn-primary" for="file-input">Choose images</label>
+            <input
+              type="file"
+              id="file-input"
+              accept="image/jpeg,image/png,image/webp"
+              multiple
+              hidden
+            />
+            <button type="button" id="load-samples-btn" class="btn btn-secondary">
+              Load 6 attached product photos
+            </button>
+          </div>
+        </div>
+
+        <div class="batch-bar" id="batch-bar">
+          <span class="mono" id="batch-summary">0 IMAGES QUEUED</span>
+          <div style="display: flex; gap: 0.5rem">
+            <button type="button" id="clear-all-btn" class="btn btn-secondary btn-sm" disabled>
+              Clear all
+            </button>
+          </div>
+        </div>
+
+        <div class="cards-grid" id="cards-grid"></div>
+        <div class="empty-state" id="empty-state">
+          No images added yet. Drop product photos above or load the attached set to preview
+          cutouts.
+        </div>
+      </section>
+    </main>
+
+    <!-- JSZip from cdnjs -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+    <script>
+      (function () {
+        'use strict';
+
+        const ATTACHED_SAMPLES = [
+          {
+            name: 'product-1.jpg',
+            url: '/assets/aistudio/WhatsApp_Image_2026-12-10_at_2.07.56_PM__3__37e9559e.jpeg'
+          },
+          {
+            name: 'product-2.jpg',
+            url: '/assets/aistudio/WhatsApp_Image_2026-12-10_at_2.07.56_PM__4__7b2c68cc.jpeg'
+          },
+          {
+            name: 'product-3.jpg',
+            url: '/assets/aistudio/WhatsApp_Image_2026-12-10_at_2.07.56_PM__5__73fb2a78.jpeg'
+          },
+          {
+            name: 'product-4.jpg',
+            url: '/assets/aistudio/WhatsApp_Image_2026-12-10_at_2.07.56_PM_3421a5c3.jpeg'
+          },
+          {
+            name: 'product-5.jpg',
+            url: '/assets/aistudio/WhatsApp_Image_2026-12-10_at_2.07.56_PM__1__dbd47b60.jpeg'
+          },
+          {
+            name: 'product-6.jpg',
+            url: '/assets/aistudio/WhatsApp_Image_2026-12-10_at_2.07.56_PM__2__3838b35a.jpeg'
+          }
+        ];
+
+        const MAX_DIM = 3000;
+        let removeBackgroundFn = null;
+        let bgImportPromise = null;
+
+        async function getRemoveBackground() {
+          if (removeBackgroundFn) return removeBackgroundFn;
+          if (!bgImportPromise) {
+            bgImportPromise = import(
+              'https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.5.5/+esm'
+            ).then((mod) => {
+              removeBackgroundFn = mod.removeBackground;
+              return removeBackgroundFn;
+            });
+          }
+          return bgImportPromise;
+        }
+
+        const state = {
+          items: [],
+          params: {
+            erode: 1,
+            feather: 1,
+            defringe: true,
+            exposure: 0,
+            contrast: 6,
+            saturation: 4,
+            sharpen: 18,
+            matchExposure: true
+          }
+        };
+
+        const els = {
+          dropzone: document.getElementById('dropzone'),
+          fileInput: document.getElementById('file-input'),
+          loadSamplesBtn: document.getElementById('load-samples-btn'),
+          cardsGrid: document.getElementById('cards-grid'),
+          emptyState: document.getElementById('empty-state'),
+          batchSummary: document.getElementById('batch-summary'),
+          downloadZipBtn: document.getElementById('download-zip-btn'),
+          clearAllBtn: document.getElementById('clear-all-btn'),
+          resetControlsBtn: document.getElementById('reset-controls-btn'),
+          ctrlErode: document.getElementById('ctrl-erode'),
+          ctrlFeather: document.getElementById('ctrl-feather'),
+          ctrlDefringe: document.getElementById('ctrl-defringe'),
+          ctrlExposure: document.getElementById('ctrl-exposure'),
+          ctrlContrast: document.getElementById('ctrl-contrast'),
+          ctrlSaturation: document.getElementById('ctrl-saturation'),
+          ctrlSharpen: document.getElementById('ctrl-sharpen'),
+          ctrlMatchExposure: document.getElementById('ctrl-match-exposure'),
+          valErode: document.getElementById('val-erode'),
+          valFeather: document.getElementById('val-feather'),
+          valExposure: document.getElementById('val-exposure'),
+          valContrast: document.getElementById('val-contrast'),
+          valSaturation: document.getElementById('val-saturation'),
+          valSharpen: document.getElementById('val-sharpen')
+        };
+
+        function syncLabels() {
+          els.valErode.textContent = `${state.params.erode} px`;
+          els.valFeather.textContent = `${state.params.feather} px`;
+          els.valExposure.textContent =
+            (state.params.exposure > 0 ? '+' : '') + `${state.params.exposure}%`;
+          els.valContrast.textContent =
+            (state.params.contrast > 0 ? '+' : '') + `${state.params.contrast}%`;
+          els.valSaturation.textContent =
+            (state.params.saturation > 0 ? '+' : '') + `${state.params.saturation}%`;
+          els.valSharpen.textContent = `${state.params.sharpen}%`;
+        }
+
+        function updateBatchHeader() {
+          const total = state.items.length;
+          const done = state.items.filter((it) => it.status === 'done').length;
+          els.batchSummary.textContent = `${total} IMAGE${total === 1 ? '' : 'S'} · ${done} READY`;
+          els.emptyState.style.display = total === 0 ? 'block' : 'none';
+          els.downloadZipBtn.disabled = done === 0;
+          els.clearAllBtn.disabled = total === 0;
+        }
+
+        function loadImageFromSource(blobOrUrl) {
+          return new Promise((resolve, reject) => {
+            const img = new Image();
+            img.crossOrigin = 'anonymous';
+            let objectUrl = null;
+            img.onload = () => {
+              if (objectUrl) URL.revokeObjectURL(objectUrl);
+              resolve(img);
+            };
+            img.onerror = (err) => {
+              if (objectUrl) URL.revokeObjectURL(objectUrl);
+              reject(err);
+            };
+            if (blobOrUrl instanceof Blob) {
+              objectUrl = URL.createObjectURL(blobOrUrl);
+              img.src = objectUrl;
+            } else {
+              img.src = blobOrUrl;
+            }
+          });
+        }
+
+        function clampToMaxDim(img) {
+          const w = img.naturalWidth;
+          const h = img.naturalHeight;
+          const longest = Math.max(w, h);
+          const scale = longest > MAX_DIM ? MAX_DIM / longest : 1;
+          const cw = Math.max(1, Math.round(w * scale));
+          const ch = Math.max(1, Math.round(h * scale));
+          const c = document.createElement('canvas');
+          c.width = cw;
+          c.height = ch;
+          const ctx = c.getContext('2d');
+          ctx.drawImage(img, 0, 0, cw, ch);
+          return c;
+        }
+
+        function computeMeanLuminance(imageData) {
+          const d = imageData.data;
+          let sum = 0;
+          let count = 0;
+          for (let i = 0; i < d.length; i += 4) {
+            if (d[i + 3] > 200) {
+              sum += 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2];
+              count++;
+            }
+          }
+          return count > 0 ? sum / count : 128;
+        }
+
+        function erodeAlpha(alpha, w, h, radius) {
+          if (radius <= 0) return new Uint8ClampedArray(alpha);
+          const r = Math.ceil(radius);
+          const frac = radius - Math.floor(radius);
+          const out = new Uint8ClampedArray(alpha.length);
+          for (let y = 0; y < h; y++) {
+            for (let x = 0; x < w; x++) {
+              let minVal = 255;
+              const y0 = Math.max(0, y - r);
+              const y1 = Math.min(h - 1, y + r);
+              const x0 = Math.max(0, x - r);
+              const x1 = Math.min(w - 1, x + r);
+              for (let yy = y0; yy <= y1; yy++) {
+                for (let xx = x0; xx <= x1; xx++) {
+                  const val = alpha[yy * w + xx];
+                  if (val < minVal) minVal = val;
+                }
+              }
+              const orig = alpha[y * w + x];
+              out[y * w + x] =
+                frac > 0 && radius < 1
+                  ? Math.round(orig * (1 - frac) + minVal * frac)
+                  : minVal;
+            }
+          }
+          return out;
+        }
+
+        function featherAlpha(alpha, w, h, radius) {
+          if (radius <= 0) return alpha;
+          const r = Math.max(1, Math.round(radius));
+          const temp = new Float32Array(alpha.length);
+          const out = new Uint8ClampedArray(alpha.length);
+          const win = r * 2 + 1;
+
+          // Horizontal pass
+          for (let y = 0; y < h; y++) {
+            const row = y * w;
+            for (let x = 0; x < w; x++) {
+              let sum = 0;
+              for (let k = -r; k <= r; k++) {
+                const xx = Math.min(w - 1, Math.max(0, x + k));
+                sum += alpha[row + xx];
+              }
+              temp[row + x] = sum / win;
+            }
+          }
+          // Vertical pass (only soften near edges so interior stays solid 255)
+          for (let y = 0; y < h; y++) {
+            for (let x = 0; x < w; x++) {
+              const idx = y * w + x;
+              if (alpha[idx] === 255) {
+                let nearEdge = false;
+                for (let k = -r; k <= r && !nearEdge; k++) {
+                  const yy = Math.min(h - 1, Math.max(0, y + k));
+                  if (alpha[yy * w + x] < 250) nearEdge = true;
+                }
+                if (!nearEdge) {
+                  out[idx] = 255;
+                  continue;
+                }
+              }
+              let sum = 0;
+              for (let k = -r; k <= r; k++) {
+                const yy = Math.min(h - 1, Math.max(0, y + k));
+                sum += temp[yy * w + x];
+              }
+              out[idx] = Math.min(alpha[idx], Math.round(sum / win));
+            }
+          }
+          return out;
+        }
+
+        function defringeEdges(data, alpha, w, h) {
+          const searchR = 4;
+          const copy = new Uint8ClampedArray(data);
+          for (let y = 0; y < h; y++) {
+            for (let x = 0; x < w; x++) {
+              const idx = y * w + x;
+              const a = alpha[idx];
+              if (a === 0 || a >= 246) continue;
+
+              let rSum = 0,
+                gSum = 0,
+                bSum = 0,
+                count = 0;
+              const y0 = Math.max(0, y - searchR);
+              const y1 = Math.min(h - 1, y + searchR);
+              const x0 = Math.max(0, x - searchR);
+              const x1 = Math.min(w - 1, x + searchR);
+              for (let yy = y0; yy <= y1; yy++) {
+                for (let xx = x0; xx <= x1; xx++) {
+                  const nIdx = yy * w + xx;
+                  if (alpha[nIdx] >= 246) {
+                    const p = nIdx * 4;
+                    rSum += copy[p];
+                    gSum += copy[p + 1];
+                    bSum += copy[p + 2];
+                    count++;
+                  }
+                }
+              }
+              if (count > 0) {
+                const p = idx * 4;
+                const blend = 1 - a / 255;
+                const avgR = rSum / count;
+                const avgG = gSum / count;
+                const avgB = bSum / count;
+                data[p] = Math.round(copy[p] * (1 - blend) + avgR * blend);
+                data[p + 1] = Math.round(copy[p + 1] * (1 - blend) + avgG * blend);
+                data[p + 2] = Math.round(copy[p + 2] * (1 - blend) + avgB * blend);
+              }
+            }
+          }
+        }
+
+        function applyColorAndSharpen(data, alpha, w, h, exposureGain) {
+          const expFactor = (1 + state.params.exposure / 100) * exposureGain;
+          const contrastFactor = 1 + state.params.contrast / 100;
+          const satFactor = 1 + state.params.saturation / 100;
+          const sharpenAmt = state.params.sharpen / 100;
+
+          // Exposure + Contrast + Saturation
+          for (let i = 0; i < data.length; i += 4) {
+            if (alpha[i >> 2] === 0) continue;
+            let r = data[i] * expFactor;
+            let g = data[i + 1] * expFactor;
+            let b = data[i + 2] * expFactor;
+
+            r = (r - 128) * contrastFactor + 128;
+            g = (g - 128) * contrastFactor + 128;
+            b = (b - 128) * contrastFactor + 128;
+
+            const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+            r = lum + (r - lum) * satFactor;
+            g = lum + (g - lum) * satFactor;
+            b = lum + (b - lum) * satFactor;
+
+            data[i] = Math.min(255, Math.max(0, Math.round(r)));
+            data[i + 1] = Math.min(255, Math.max(0, Math.round(g)));
+            data[i + 2] = Math.min(255, Math.max(0, Math.round(b)));
+          }
+
+          // Light Unsharp Mask on RGB
+          if (sharpenAmt > 0.01) {
+            const orig = new Uint8ClampedArray(data);
+            for (let y = 1; y < h - 1; y++) {
+              for (let x = 1; x < w - 1; x++) {
+                const idx = y * w + x;
+                if (alpha[idx] < 128) continue;
+                const p = idx * 4;
+                for (let c = 0; c < 3; c++) {
+                  const blur =
+                    (orig[p - 4 + c] +
+                      orig[p + 4 + c] +
+                      orig[p - w * 4 + c] +
+                      orig[p + w * 4 + c] +
+                      orig[p + c] * 2) /
+                    6;
+                  const sharpened = orig[p + c] + sharpenAmt * 1.4 * (orig[p + c] - blur);
+                  data[p + c] = Math.min(255, Math.max(0, Math.round(sharpened)));
+                }
+              }
+            }
+          }
+        }
+
+        function trimAndPadCanvas(srcCanvas) {
+          const w = srcCanvas.width;
+          const h = srcCanvas.height;
+          const ctx = srcCanvas.getContext('2d');
+          const d = ctx.getImageData(0, 0, w, h).data;
+
+          let minX = w,
+            minY = h,
+            maxX = -1,
+            maxY = -1;
+          for (let y = 0; y < h; y++) {
+            for (let x = 0; x < w; x++) {
+              if (d[(y * w + x) * 4 + 3] > 8) {
+                if (x < minX) minX = x;
+                if (x > maxX) maxX = x;
+                if (y < minY) minY = y;
+                if (y > maxY) maxY = y;
+              }
+            }
+          }
+
+          if (maxX < minX || maxY < minY) return srcCanvas;
+
+          const tw = maxX - minX + 1;
+          const th = maxY - minY + 1;
+          const margin = Math.round(Math.max(tw, th) * 0.04);
+
+          const out = document.createElement('canvas');
+          out.width = tw + margin * 2;
+          out.height = th + margin * 2;
+          out.getContext('2d').drawImage(srcCanvas, minX, minY, tw, th, margin, margin, tw, th);
+          return out;
+        }
+
+        function reprocessItem(item, targetLum) {
+          if (!item.rawCutoutCanvas) return;
+          const w = item.rawCutoutCanvas.width;
+          const h = item.rawCutoutCanvas.height;
+          const rawCtx = item.rawCutoutCanvas.getContext('2d');
+          const imgData = rawCtx.getImageData(0, 0, w, h);
+          const data = new Uint8ClampedArray(imgData.data);
+
+          let alpha = new Uint8ClampedArray(w * h);
+          for (let i = 0; i < alpha.length; i++) alpha[i] = data[i * 4 + 3];
+
+          if (state.params.erode > 0) {
+            alpha = erodeAlpha(alpha, w, h, state.params.erode);
+          }
+          if (state.params.feather > 0) {
+            alpha = featherAlpha(alpha, w, h, state.params.feather);
+          }
+          if (state.params.defringe) {
+            defringeEdges(data, alpha, w, h);
+          }
+
+          const exposureGain =
+            state.params.matchExposure && targetLum && item.meanLum > 10
+              ? Math.min(1.22, Math.max(0.82, targetLum / item.meanLum))
+              : 1;
+
+          applyColorAndSharpen(data, alpha, w, h, exposureGain);
+
+          for (let i = 0; i < alpha.length; i++) {
+            data[i * 4 + 3] = alpha[i];
+          }
+
+          const work = document.createElement('canvas');
+          work.width = w;
+          work.height = h;
+          work.getContext('2d').putImageData(new ImageData(data, w, h), 0, 0);
+
+          const trimmed = trimAndPadCanvas(work);
+          item.finalCanvas = trimmed;
+
+          // Update after canvas preview
+          const afterPane = item.cardEl.querySelector('.after-pane');
+          afterPane.innerHTML = '<span class="pane-tag">After</span>';
+          afterPane.appendChild(trimmed);
+
+          item.cardEl.querySelector('.item-dims').textContent = `${trimmed.width} × ${trimmed.height}px`;
+          item.cardEl.querySelectorAll('.dl-btn').forEach((b) => (b.disabled = false));
+        }
+
+        function reprocessAll() {
+          const readyItems = state.items.filter((it) => it.rawCutoutCanvas);
+          if (readyItems.length === 0) return;
+          const targetLum =
+            readyItems.reduce((acc, it) => acc + it.meanLum, 0) / readyItems.length;
+          readyItems.forEach((it) => reprocessItem(it, targetLum));
+          updateBatchHeader();
+        }
+
+        function canvasToBlob(canvas, mimeType, quality) {
+          return new Promise((resolve) => canvas.toBlob(resolve, mimeType, quality));
+        }
+
+        function triggerDownload(blob, filename) {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+
+        function createCardForItem(item, index) {
+          const outName = `product-${index + 1}`;
+          const card = document.createElement('article');
+          card.className = 'item-card';
+          card.innerHTML = `
+            <div class="item-head">
+              <span class="item-name" title="${item.fileName}">${outName} · ${item.fileName}</span>
+              <span class="item-dims">—</span>
+            </div>
+            <div class="preview-pair">
+              <div class="preview-pane before-pane">
+                <span class="pane-tag">Before</span>
+              </div>
+              <div class="preview-pane checker after-pane">
+                <span class="pane-tag">After</span>
+              </div>
+            </div>
+            <div class="progress-wrap">
+              <div class="progress-meta">
+                <span class="status-text">Queued…</span>
+                <span class="pct-text">0%</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-bar"></div>
+              </div>
+            </div>
+            <div class="item-actions">
+              <span class="mono" style="color:var(--ink-muted)">${outName}</span>
+              <div class="dl-group">
+                <button type="button" class="btn btn-secondary btn-sm dl-btn" data-fmt="png" disabled>PNG</button>
+                <button type="button" class="btn btn-secondary btn-sm dl-btn" data-fmt="webp" disabled>WebP</button>
+              </div>
+            </div>
+          `;
+
+          card.querySelector('[data-fmt="png"]').addEventListener('click', async () => {
+            if (!item.finalCanvas) return;
+            const blob = await canvasToBlob(item.finalCanvas, 'image/png', 1);
+            triggerDownload(blob, `${outName}.png`);
+          });
+
+          card.querySelector('[data-fmt="webp"]').addEventListener('click', async () => {
+            if (!item.finalCanvas) return;
+            const blob = await canvasToBlob(item.finalCanvas, 'image/webp', 0.94);
+            triggerDownload(blob, `${outName}.webp`);
+          });
+
+          item.cardEl = card;
+          els.cardsGrid.appendChild(card);
+        }
+
+        async function processQueueItem(item) {
+          const metaEl = item.cardEl.querySelector('.progress-meta');
+          const statusEl = item.cardEl.querySelector('.status-text');
+          const pctEl = item.cardEl.querySelector('.pct-text');
+          const barEl = item.cardEl.querySelector('.progress-bar');
+
+          try {
+            statusEl.textContent = 'Preparing image…';
+            const img = await loadImageFromSource(item.source);
+            const scaledCanvas = clampToMaxDim(img);
+
+            const beforePane = item.cardEl.querySelector('.before-pane');
+            const previewImg = document.createElement('img');
+            previewImg.src = scaledCanvas.toDataURL('image/jpeg', 0.88);
+            previewImg.alt = item.fileName;
+            beforePane.appendChild(previewImg);
+
+            const inputBlob = await canvasToBlob(scaledCanvas, 'image/png', 1);
+
+            statusEl.textContent = 'Loading segmentation model…';
+            const removeBackground = await getRemoveBackground();
+
+            const resultBlob = await removeBackground(inputBlob, {
+              output: { format: 'image/png', quality: 1 },
+              progress: (key, current, total) => {
+                if (total > 0) {
+                  const pct = Math.min(99, Math.round((current / total) * 100));
+                  statusEl.textContent = key.includes('fetch')
+                    ? 'Fetching model…'
+                    : 'Removing background…';
+                  pctEl.textContent = `${pct}%`;
+                  barEl.style.width = `${pct}%`;
+                }
+              }
+            });
+
+            const cutoutImg = await loadImageFromSource(resultBlob);
+            const rawCanvas = document.createElement('canvas');
+            rawCanvas.width = scaledCanvas.width;
+            rawCanvas.height = scaledCanvas.height;
+            rawCanvas.getContext('2d').drawImage(cutoutImg, 0, 0, rawCanvas.width, rawCanvas.height);
+
+            const rawData = rawCanvas
+              .getContext('2d')
+              .getImageData(0, 0, rawCanvas.width, rawCanvas.height);
+            item.rawCutoutCanvas = rawCanvas;
+            item.meanLum = computeMeanLuminance(rawData);
+            item.status = 'done';
+
+            metaEl.classList.add('is-done');
+            statusEl.textContent = 'Cutout ready';
+            pctEl.textContent = '100%';
+            barEl.style.width = '100%';
+
+            reprocessAll();
+          } catch (err) {
+            item.status = 'error';
+            metaEl.classList.add('is-error');
+            statusEl.textContent = `Removal failed: ${err && err.message ? err.message : 'Model error'} (kept original)`;
+            pctEl.textContent = 'ERR';
+            barEl.style.background = 'var(--danger)';
+            barEl.style.width = '100%';
+
+            // Keep original visible in After pane as fallback
+            try {
+              const img = await loadImageFromSource(item.source);
+              const c = clampToMaxDim(img);
+              item.finalCanvas = c;
+              const afterPane = item.cardEl.querySelector('.after-pane');
+              afterPane.innerHTML = '<span class="pane-tag">Original</span>';
+              afterPane.appendChild(c);
+            } catch (_) {
+              // ignored
+            }
+            updateBatchHeader();
+          }
+        }
+
+        function addFiles(entries) {
+          const valid = entries.filter(
+            (e) =>
+              e instanceof File
+                ? /image\/(jpeg|png|webp)/i.test(e.type) || /\.(jpe?g|png|webp)$/i.test(e.name)
+                : true
+          );
+
+          valid.forEach((entry) => {
+            const idx = state.items.length;
+            const item = {
+              id: idx + 1,
+              fileName: entry instanceof File ? entry.name : entry.name,
+              source: entry instanceof File ? entry : entry.url,
+              status: 'processing',
+              rawCutoutCanvas: null,
+              finalCanvas: null,
+              meanLum: 128,
+              cardEl: null
+            };
+            state.items.push(item);
+            createCardForItem(item, idx);
+            updateBatchHeader();
+            processQueueItem(item);
+          });
+        }
+
+        // Events: Dropzone & Picker
+        els.fileInput.addEventListener('change', (e) => {
+          if (e.target.files && e.target.files.length) {
+            addFiles(Array.from(e.target.files));
+            e.target.value = '';
+          }
+        });
+
+        els.dropzone.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          els.dropzone.classList.add('is-dragover');
+        });
+
+        els.dropzone.addEventListener('dragleave', () => {
+          els.dropzone.classList.remove('is-dragover');
+        });
+
+        els.dropzone.addEventListener('drop', (e) => {
+          e.preventDefault();
+          els.dropzone.classList.remove('is-dragover');
+          if (e.dataTransfer && e.dataTransfer.files.length) {
+            addFiles(Array.from(e.dataTransfer.files));
+          }
+        });
+
+        els.loadSamplesBtn.addEventListener('click', () => {
+          addFiles(ATTACHED_SAMPLES);
+        });
+
+        els.clearAllBtn.addEventListener('click', () => {
+          state.items = [];
+          els.cardsGrid.innerHTML = '';
+          updateBatchHeader();
+        });
+
+        // Sliders & Toggles
+        const bindSlider = (el, key, isFloat) => {
+          el.addEventListener('input', () => {
+            state.params[key] = isFloat ? parseFloat(el.value) : parseInt(el.value, 10);
+            syncLabels();
+            reprocessAll();
+          });
+        };
+
+        bindSlider(els.ctrlErode, 'erode', true);
+        bindSlider(els.ctrlFeather, 'feather', true);
+        bindSlider(els.ctrlExposure, 'exposure', false);
+        bindSlider(els.ctrlContrast, 'contrast', false);
+        bindSlider(els.ctrlSaturation, 'saturation', false);
+        bindSlider(els.ctrlSharpen, 'sharpen', false);
+
+        els.ctrlDefringe.addEventListener('change', () => {
+          state.params.defringe = els.ctrlDefringe.checked;
+          reprocessAll();
+        });
+
+        els.ctrlMatchExposure.addEventListener('change', () => {
+          state.params.matchExposure = els.ctrlMatchExposure.checked;
+          reprocessAll();
+        });
+
+        els.resetControlsBtn.addEventListener('click', () => {
+          state.params = {
+            erode: 1,
+            feather: 1,
+            defringe: true,
+            exposure: 0,
+            contrast: 6,
+            saturation: 4,
+            sharpen: 18,
+            matchExposure: true
+          };
+          els.ctrlErode.value = 1;
+          els.ctrlFeather.value = 1;
+          els.ctrlDefringe.checked = true;
+          els.ctrlExposure.value = 0;
+          els.ctrlContrast.value = 6;
+          els.ctrlSaturation.value = 4;
+          els.ctrlSharpen.value = 18;
+          els.ctrlMatchExposure.checked = true;
+          syncLabels();
+          reprocessAll();
+        });
+
+        // ZIP Download
+        els.downloadZipBtn.addEventListener('click', async () => {
+          if (typeof JSZip === 'undefined') return;
+          els.downloadZipBtn.disabled = true;
+          els.downloadZipBtn.textContent = 'Bundling ZIP…';
+          try {
+            const zip = new JSZip();
+            const pngFolder = zip.folder('png');
+            const webpFolder = zip.folder('webp');
+
+            for (let i = 0; i < state.items.length; i++) {
+              const item = state.items[i];
+              if (!item.finalCanvas || item.status !== 'done') continue;
+              const base = `product-${i + 1}`;
+              const [pngBlob, webpBlob] = await Promise.all([
+                canvasToBlob(item.finalCanvas, 'image/png', 1),
+                canvasToBlob(item.finalCanvas, 'image/webp', 0.94)
+              ]);
+              pngFolder.file(`${base}.png`, pngBlob);
+              webpFolder.file(`${base}.webp`, webpBlob);
+            }
+
+            const zipBlob = await zip.generateAsync({ type: 'blob' });
+            triggerDownload(zipBlob, 'product-cutouts.zip');
+          } finally {
+            els.downloadZipBtn.disabled = false;
+            els.downloadZipBtn.textContent = 'Download ZIP (PNG + WebP)';
+          }
+        });
+
+        syncLabels();
+        updateBatchHeader();
+      })();
+    </script>
+  </body>
+</html>

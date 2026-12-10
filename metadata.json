@@ -1,0 +1,6 @@
+{
+  "name": "COLDFRONT",
+  "description": "Six forecasts. One freezer. A scroll-driven artisanal ice cream experience.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
